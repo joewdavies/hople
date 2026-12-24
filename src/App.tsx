@@ -34,8 +34,22 @@ import {
 import { RouteMap, type Guess } from './map/RouteMap';
 
 const day = todayKeyLocal();
-const { from, to } = routeFor<{ from: City; to: City }>(day, routes);
+const params = new URLSearchParams(window.location.search);
+// shortcut: preview-only ?route=1..5 and ?r, to try every route and size;
+// remove at launch.
+const preview = params.has('route') || params.has('r');
+const picked: (typeof routes)[number] =
+  routes[Number(params.get('route')) - 1] ?? routeFor(day, routes);
+const { from, to } = picked;
 const radius = radiusFrom(window.location.search);
+const routeNumber = routes.indexOf(picked) + 1;
+// A preview round is saved by itself, so switching never touches another.
+const roundDay = preview ? `${day}:${routeNumber}:${radius}` : day;
+// Before the first puzzle there is no day to count, so the route's number.
+const puzzle =
+  preview || day < game.firstPuzzle
+    ? routeNumber
+    : puzzleNumberFor(game.firstPuzzle, day);
 // A saved round of another route or circle size starts afresh.
 const key = `${from.id}-${to.id}-${radius}`;
 const route = `${from.name} → ${to.name}`;
@@ -94,22 +108,30 @@ export function App() {
     endRevealDone,
     finishReveal,
     resultRef,
+    newDay,
+    startNewDay,
   } = useDailyRound<State>({
     history,
-    day,
+    day: roundDay,
+    // The kit looks again on return to the page; its one reload timer can run
+    // late after a phone has slept.
+    atMidnight: 'notify',
     initial: () => ({ key, guesses: [], gaveUp: false }),
     parse,
     status,
-    record: (s, result, date) =>
+    record: (s, result) =>
       history.buildRecord({
         result,
-        date,
+        date: day,
         // A backup holds at most 100.
         guesses: s.guesses.slice(0, 100).map((g) => g.city.name),
         score: s.guesses.length,
         detail: route,
       }),
   });
+  useEffect(() => {
+    if (newDay) startNewDay();
+  }, [newDay, startNewDay]);
   const revealed = over && endRevealDone;
   const count = state.guesses.length;
 
@@ -129,7 +151,7 @@ export function App() {
     [state.guesses],
   );
   const firstLine =
-    `${game.name} #${puzzleNumberFor(game.firstPuzzle, day)} ${route} ` +
+    `${game.name} #${puzzle} ${route} ` +
     (gameStatus === 'lost'
       ? `${t('gave up after')} ${count}`
       : `${t('in')} ${count}`) +
@@ -260,17 +282,19 @@ export function App() {
 
       {revealed && <MoreDailyGames />}
 
+      {/* Also after the round: the best score needs the cities. */}
+      {failed && (
+        <Text size="sm" role="alert">
+          {t('Could not load the cities.')}{' '}
+          <Button variant="default" size="compact-sm" onClick={retry}>
+            {t('Try again')}
+          </Button>
+        </Text>
+      )}
+
       {!over && (
         <>
           <CityInput index={index} onCity={move} onName={submitName} />
-          {failed && (
-            <Text size="sm" role="alert">
-              {t('Could not load the cities.')}{' '}
-              <Button variant="default" size="compact-sm" onClick={retry}>
-                {t('Try again')}
-              </Button>
-            </Text>
-          )}
           <Button
             variant="subtle"
             color="gray"
