@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Real routes and cities. Route 1 is Lisbon to Berlin, route 2 starts in Buenos
-// Aires.
+// Real routes and cities. Route 1 is Lisbon to Berlin, route 2 starts in
+// Santiago.
 async function open(page: Page, query = '') {
   await page.goto(`./${query}`);
   const input = page.getByRole('combobox', { name: 'City' });
@@ -80,6 +80,6 @@ test('before the first puzzle the share shows the route number', async ({
   await dialog.getByRole('button', { name: 'Share result' }).click();
   await expect(page.locator('body')).toHaveAttribute(
     'data-shared',
-    /^Hople #2 Buenos Aires → Quito/,
+    /^Hople #2 Santiago → Houston/,
   );
 });
