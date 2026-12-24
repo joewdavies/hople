@@ -7,10 +7,10 @@ import { root } from './download.ts';
 // [from, country, to, country]. Set CANDIDATES=a:XX>b:YY;... to try others without writing.
 const PAIRS = [
   ['Lisbon', 'PT', 'Berlin', 'DE'],
-  ['Porto Alegre', 'BR', 'Natal', 'BR'],
+  ['Buenos Aires', 'AR', 'Quito', 'EC'],
   ['Casablanca', 'MA', 'Cairo', 'EG'],
-  ['Delhi', 'IN', 'Bengaluru', 'IN'],
-  ['Beijing', 'CN', 'Hong Kong', 'HK'],
+  ['Mumbai', 'IN', 'Istanbul', 'TR'],
+  ['Tokyo', 'JP', 'Beijing', 'CN'],
   ['London', 'GB', 'Sydney', 'AU'],
 ];
 
@@ -37,6 +37,29 @@ const find = (name: string, cc: string) => {
   return row;
 };
 
+/** The best route the game shows: bestKnownRoute in src/lib/rules.ts. */
+function shown(from: Row, to: Row, radius: number) {
+  const inside = (a: Row, b: Row) => km(a, b) <= 1.02 * radius;
+  let frontier: Row[][] = [[from]];
+  let rest = known.filter((c) => c[0] !== from[0] && c[0] !== to[0]);
+  while (frontier.length && !inside(from, to)) {
+    const next: Row[][] = [];
+    for (const path of frontier)
+      rest = rest.filter((c) => {
+        if (!inside(path.at(-1)!, c)) return true;
+        next.push([...path, c]);
+        return false;
+      });
+    const found = next.find((path) => inside(path.at(-1)!, to));
+    if (found) return found.slice(1);
+    frontier = next;
+  }
+  return [];
+}
+
+// Hong Kong and Macau count as China.
+const country = (r: Row) => (r[2] === 'HK' || r[2] === 'MO' ? 'CN' : r[2]);
+
 /** Cities typed on the best route, the number of best routes and their choices per step. */
 function solve(from: Row, to: Row, radius: number) {
   const inside = (a: Row, b: Row) => km(a, b) <= 1.02 * radius;
@@ -51,7 +74,7 @@ function solve(from: Row, to: Row, radius: number) {
     layer = next;
   }
   const first = cities.filter((c) => inside(from, c) && left.has(c[0]));
-  if (inside(from, to)) return { typed: 0, routes: 1, choices: 0, path: '' };
+  if (inside(from, to)) return { typed: 0, routes: 1, choices: 0 };
   if (!first.length) return null;
   const typed = 1 + Math.min(...first.map((c) => left.get(c[0])!));
   // Walk every best route, step by step.
@@ -59,7 +82,6 @@ function solve(from: Row, to: Row, radius: number) {
   let ways = new Map([[from[0], 1]]);
   // ahead[id] = the fewest choices on the way to that city, on the best such way.
   const ahead = new Map([[from[0], Infinity]]);
-  const path: string[] = [];
   for (let step = 1; step <= typed; step++) {
     const next = new Map<number, Row>();
     const count = new Map<number, number>();
@@ -76,11 +98,10 @@ function solve(from: Row, to: Row, radius: number) {
     }
     at = [...next.values()];
     ways = count;
-    path.push(at[0][1]); // the biggest city of the step
   }
   const choices = Math.max(...at.map((c) => ahead.get(c[0])!));
   const routes = [...ways.values()].reduce((a, b) => a + b, 0);
-  return { typed, routes, choices, path: path.join(', ') };
+  return { typed, routes, choices };
 }
 
 const city = (r: Row) => ({ id: r[0], name: r[1], cc: r[2], lat: r[4], lon: r[5] });
@@ -92,11 +113,16 @@ const routes = (candidates ?? PAIRS).map(([a, ac, b, bc]) => {
   const to = find(b, bc);
   const best = solve(from, to, routeRadiusKm(km(from, to)));
   // Lisbon to Berlin stays by the owner's choice: only Seville and Córdoba lead out.
-  const ok = !!best && best.routes > 1 && (best.choices >= 3 || a === 'Lisbon');
+  const path = shown(from, to, routeRadiusKm(km(from, to)));
+  // No route that one country's cities solve: the owner found those impossible.
+  const abroad =
+    country(from) !== country(to) &&
+    path.every((c) => 2 * path.filter((d) => country(d) === country(c)).length <= path.length);
+  const ok = !!best && best.routes > 1 && (best.choices >= 3 || a === 'Lisbon') && abroad;
   console.log(
     `${ok ? 'ok ' : 'BAD'} ${a}->${b} ${Math.round(km(from, to))}km ` +
       `r=${Math.round(routeRadiusKm(km(from, to)))} typed=${best?.typed ?? '-'} ` +
-      `routes=${best?.routes} choices=${best?.choices} e.g. ${best?.path}`,
+      `routes=${best?.routes} choices=${best?.choices} e.g. ${path.map((c) => `${c[1]} ${c[2]}`).join(', ')}`,
   );
   if (!candidates) assert(ok, `${a}->${b} breaks the route rules`);
   return { from: city(from), to: city(to) };
