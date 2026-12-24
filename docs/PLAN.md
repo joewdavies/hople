@@ -21,6 +21,10 @@
 - City list is basic: GeoNames cities15000, no parts of cities.
 - Map is drawn in `src/map/` on the kit's `GameMap`. Not tried on a real phone.
 
+- Route legend and en/es/fr/de done. Keyboard is also in Statle and Trainle.
+- 2026-12-24: Hople added to `games.json` (all games list it). Still `noindex`;
+  Joe is posting it on Bluesky. Only 6 routes, city list basic.
+
 ## To do later
 
 - Search speed: up to ~70 ms a keystroke at 4x slowdown with typo matching; fix
@@ -35,8 +39,7 @@
 
 ## Next step
 
-Step 3 (city list) in a new session. It needs Joe's original brief: paste
-section 4 and the rules into the new session's prompt.
+Step 3 (city list): started in its own session on 2026-12-24.
 
 ## Kit (v0.12.1 pinned)
 
