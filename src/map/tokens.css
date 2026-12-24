@@ -1,0 +1,27 @@
+/* The map's own colours. Durations, which only scripts use, are in tokens.ts. */
+:root {
+  --hople-sea: var(--mgk-map-sea);
+  --hople-land: #fbfaf4;
+  --hople-border: #a9b2b5;
+  /* Laid over everything out of reach. */
+  --hople-dim: rgba(23, 62, 74, 0.3);
+  /* The player: marker, trail and circle. */
+  --hople-you: #d9480f;
+  --hople-goal: var(--mgk-brand);
+  --hople-best: var(--mgk-brand);
+  --hople-miss: #c92a2a;
+  --hople-text: #1d2b30;
+  --hople-halo: #ffffff;
+  --hople-shadow: rgba(0, 0, 0, 0.28);
+}
+
+:root[data-mantine-color-scheme='dark'] {
+  --hople-land: #46545c;
+  --hople-border: #7d8c95;
+  --hople-dim: rgba(8, 14, 19, 0.44);
+  --hople-you: #ff922b;
+  --hople-miss: #ff8787;
+  --hople-text: #f8f9fa;
+  --hople-halo: #11181d;
+  --hople-shadow: rgba(0, 0, 0, 0.55);
+}
