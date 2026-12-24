@@ -12,10 +12,9 @@ const logo = readFileSync('public/img/icon.svg', 'utf8');
 const GREEN = '#006E5C'; // token-ok: the icon background shared by every game
 
 const glyph = (colour, size) =>
-  logo.replace(
-    'stroke="black"',
-    `stroke="${colour}" width="${size}" height="${size}"`,
-  );
+  logo
+    .replaceAll('"black"', `"${colour}"`)
+    .replace('<svg', `<svg width="${size}" height="${size}"`);
 
 const page = (body, background = 'transparent') =>
   `<style>body{margin:0;width:100vw;height:100vh;display:flex;flex-direction:column;` +
