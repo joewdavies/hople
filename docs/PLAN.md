@@ -3,7 +3,7 @@
 ## Steps
 
 1. [x] Plan.
-2. [x] Playable version, deployed. **Checkpoint 1: waiting for Joe** (fun? circle 450/600/800?).
+2. [x] Playable version, deployed. Checkpoint 1 done: fun; wants own keyboard and a scaled circle (in progress).
 3. [ ] City list to full standard, with proofs. Kit work alongside.
 4. [ ] Finished game: search, animation, results, stats, share, help, 4 languages, a11y.
 5. [ ] 12 sample routes on a contact sheet: **checkpoint 2**.

@@ -10,3 +10,8 @@ What the brief did not settle.
   smaller city can beat it.
 - **Preview:** `?route` and `?r` exist only until launch.
 - **Map:** its own canvas; SVG would redraw every border and `GameMap` pans and zooms.
+- **Checkpoint 1 (Joe):** the circle is no longer one fixed size. It is the
+  route's distance / 5.15, which keeps Lisbon to Berlin at 450 km and gives
+  every route a similar number of hops.
+- **Checkpoint 1 (Joe):** phones use our own keyboard, as Crossworld does; it
+  lives in the kit. A key opens the system keyboard for other scripts.

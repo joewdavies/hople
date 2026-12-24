@@ -7,7 +7,8 @@ State, decisions and next step: `docs/PLAN.md`. Also `DECISIONS.md`.
 ## Rules of the game (fixed)
 
 - One route a day, same for all. No modes, settings or hints.
-- Same circle size every day. Never show kilometres while playing.
+- The circle scales with the route (distance from start to destination / 5.15;
+  Joe, checkpoint 1). Never show kilometres while playing.
 - Only a valid city costs a guess, including one outside the circle (marker
   stays) and going back. Typos, unknown names, the current city and loading
   errors cost nothing.
