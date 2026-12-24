@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import { routeFor } from '../../src/game';
+import { normalize } from '../../src/lib/normalize';
+import {
+  buildIndex,
+  distanceKm,
+  inside,
+  radiusFrom,
+  resolve,
+  shortestPath,
+  suggest,
+  type City,
+  type CityRow,
+} from '../../src/lib/rules';
+
+// Along the equator, one degree is about 111 km.
+const row = (
+  id: number,
+  name: string,
+  lon: number,
+  population = 1000,
+  alt: string[] = [],
+  region = '',
+): CityRow => [id, name, 'US', region, 0, lon, population, alt];
+const index = buildIndex([
+  row(1, 'Start', 0),
+  row(2, 'Middle', 5),
+  row(3, 'End', 14),
+  row(4, 'Springfield', 3, 10, [], 'A'),
+  row(5, 'Springfield', 40, 900, [], 'B'),
+  row(6, 'Springfield', 4, 20, [], 'C'),
+  row(7, 'Tokyo', 100, 5000, ['東京']),
+  row(8, 'Middleton', 9, 9000),
+]);
+const city = (id: number) => index.cities.find((c) => c.id === id)!;
+
+describe('normalize', () => {
+  it.each([
+    ['Köln', 'Koeln'],
+    ['Köln', 'koln'],
+    ['Saint-Étienne', 'st etienne'],
+    ['Sankt Gallen', 'St. Gallen'],
+    ['Łódź', 'lodz'],
+    ['Tromsø', 'tromso'],
+    ['Gießen', 'GIESSEN'],
+    ['Ærø', 'aero'],
+    ['L’Aquila', "l'aquila"],
+    ['New York', 'newyork'],
+  ])('%s is %s', (a, b) => expect(normalize(a)).toBe(normalize(b)));
+});
+
+describe('rules', () => {
+  it('measures along the great circle, with a margin on the line', () => {
+    expect(distanceKm(city(1), city(2))).toBeCloseTo(556, 0);
+    const at = (km: number): City => ({ ...city(1), lon: km / 111.195 });
+    expect(inside(city(1), at(611), 600)).toBe(true);
+    expect(inside(city(1), at(614), 600)).toBe(false);
+  });
+
+  it('takes the circle size from the URL', () => {
+    expect(radiusFrom('?r=800')).toBe(800);
+    expect(radiusFrom('?r=801')).toBe(600);
+    expect(radiusFrom('')).toBe(600);
+  });
+
+  it('resolves a shared name by the circle, then size', () => {
+    expect(resolve(index, 'springfield', city(1), 600)?.id).toBe(6);
+    expect(resolve(index, 'springfield', city(3), 450)?.id).toBe(5);
+    expect(resolve(index, 'springfield', city(4), 600)?.id).toBe(4);
+    expect(resolve(index, 'sprinfield', city(1), 600)).toBeUndefined();
+  });
+
+  it('suggests by match, then population, from three letters', () => {
+    const ids = (q: string) => suggest(index, q).map((c) => c.id);
+    expect(ids('mi')).toEqual([]);
+    expect(ids('mid')).toEqual([8, 2]);
+    expect(ids('middle')).toEqual([2, 8]);
+    expect(ids('東')).toEqual([7]);
+    expect(index.ambiguous.has('Springfield|US')).toBe(true);
+  });
+
+  it('finds the fewest cities to type', () => {
+    const path = shortestPath(index.cities, city(1), city(3), 600);
+    expect(path?.map((c) => c.id)).toEqual([2, 8]);
+    expect(shortestPath(index.cities, city(1), city(2), 600)).toEqual([]);
+    expect(shortestPath(index.cities, city(1), city(7), 600)).toBeNull();
+  });
+
+  it('cycles the routes by day, also before the first puzzle', () => {
+    const routes = ['a', 'b', 'c'];
+    expect(routeFor('2027-01-01', routes)).toBe('a');
+    expect(routeFor('2027-01-05', routes)).toBe('b');
+    expect(routeFor('2026-12-31', routes)).toBe('c');
+    expect(routeFor('2026-12-24', routes)).toBe('b');
+  });
+});

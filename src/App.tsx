@@ -1,0 +1,291 @@
+import { Anchor, Button, Text } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
+import {
+  AnswerCard,
+  announce,
+  EndDialog,
+  GameLayout,
+  GameResultSection,
+  Header,
+  HelpAbout,
+  HowToPlay,
+  MoreDailyGames,
+  puzzleNumberFor,
+  ResultShare,
+  StatsModal,
+  todayKeyLocal,
+  useDailyRound,
+  useLanguage,
+} from '@joewdavies/minigame-kit';
+import { useEffect, useMemo, useState } from 'react';
+import { CityInput } from './CityInput';
+import routes from './data/routes.json';
+import { game, history, routeFor } from './game';
+import {
+  buildIndex,
+  inside,
+  radiusFrom,
+  resolve,
+  shortestPath,
+  type City,
+  type CityIndex,
+  type CityRow,
+} from './lib/rules';
+import { RouteMap, type Guess } from './map/RouteMap';
+
+const day = todayKeyLocal();
+const { from, to } = routeFor<{ from: City; to: City }>(day, routes);
+const radius = radiusFrom(window.location.search);
+// A saved round of another route or circle size starts afresh.
+const key = `${from.id}-${to.id}-${radius}`;
+const route = `${from.name} → ${to.name}`;
+
+type State = { key: string; guesses: Guess[]; gaveUp: boolean };
+
+const marker = (guesses: Guess[]) =>
+  guesses.findLast((g) => g.inside)?.city ?? from;
+
+function parse(saved: unknown): State | null {
+  const state = saved as Partial<State> | null;
+  return state?.key === key &&
+    Array.isArray(state.guesses) &&
+    state.guesses.every(
+      (g) =>
+        typeof g?.city?.name === 'string' &&
+        Number.isFinite(g.city.lat) &&
+        Number.isFinite(g.city.lon),
+    )
+    ? { key, guesses: state.guesses, gaveUp: state.gaveUp === true }
+    : null;
+}
+
+const status = ({ guesses, gaveUp }: State) =>
+  gaveUp ? 'lost' : inside(marker(guesses), to, radius) ? 'won' : 'playing';
+
+function useCities() {
+  const [index, setIndex] = useState<CityIndex | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    setFailed(false);
+    fetch(`${import.meta.env.BASE_URL}data/cities.json`)
+      .then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json() as Promise<CityRow[]>;
+      })
+      .then((rows) => setIndex(buildIndex(rows)))
+      .catch(() => setFailed(true));
+  }, [attempt]);
+  return { index, failed, retry: () => setAttempt((n) => n + 1) };
+}
+
+const toast = (message: string) =>
+  notifications.show({ color: 'red', message });
+
+export function App() {
+  const { t } = useLanguage();
+  const { index, failed, retry } = useCities();
+  const {
+    state,
+    setState,
+    gameStatus,
+    over,
+    restoredFinished,
+    endRevealDone,
+    finishReveal,
+    resultRef,
+  } = useDailyRound<State>({
+    history,
+    day,
+    initial: () => ({ key, guesses: [], gaveUp: false }),
+    parse,
+    status,
+    record: (s, result, date) =>
+      history.buildRecord({
+        result,
+        date,
+        // A backup holds at most 100.
+        guesses: s.guesses.slice(0, 100).map((g) => g.city.name),
+        score: s.guesses.length,
+        detail: route,
+      }),
+  });
+  const revealed = over && endRevealDone;
+  const count = state.guesses.length;
+
+  const bestRoute = useMemo(
+    () => index && shortestPath(index.cities, from, to, radius),
+    [index],
+  );
+  const score = bestRoute
+    ? `${count} (${t('best')} ${bestRoute.length})`
+    : `${count}`;
+
+  const lines = useMemo(
+    () => [
+      state.guesses.map((g) => (g.inside ? '🟩' : '🟥')).join(''), // emoji-ok: share squares
+    ],
+    [state.guesses],
+  );
+  const firstLine =
+    `${game.name} #${puzzleNumberFor(game.firstPuzzle, day)} ${route} ` +
+    (gameStatus === 'lost'
+      ? `${t('gave up after')} ${count}`
+      : `${t('in')} ${count}`) +
+    (bestRoute ? ` (${t('best')} ${bestRoute.length})` : '');
+  const share = (
+    <ResultShare history={history} lines={lines} firstLine={firstLine} />
+  );
+
+  function move(city: City) {
+    const current = marker(state.guesses);
+    if (city.id === current.id) {
+      toast(`${t('You are already in')} ${city.name}.`);
+      return;
+    }
+    const ok = inside(current, city, radius);
+    const next = {
+      ...state,
+      guesses: [...state.guesses, { city, inside: ok }],
+    };
+    setState(next);
+    if (!ok) {
+      const message = `${city.name} ${t('is outside the circle.')}`;
+      toast(message);
+      announce(message);
+    } else if (status(next) === 'won') {
+      announce(`${city.name}. ${to.name}. ${t('You won!')}`);
+    } else {
+      announce(`${t('You are in')} ${city.name}.`);
+    }
+  }
+
+  function submitName(name: string) {
+    const city = resolve(index!, name, marker(state.guesses), radius);
+    if (city) move(city);
+    else toast(`${t('No city found called')} “${name.trim()}”.`);
+  }
+
+  function giveUp() {
+    setState({ ...state, gaveUp: true });
+    announce(t('Game over'));
+  }
+
+  return (
+    <GameLayout
+      header={
+        <Header
+          help={
+            <HelpAbout
+              rules={
+                <HowToPlay
+                  intro={[
+                    t('Get from the start to the destination.'),
+                    t(
+                      'Type a city inside the circle: you hop there and the circle moves with you.',
+                    ),
+                    t(
+                      'When the destination is inside the circle, you hop there and win.',
+                    ),
+                    t(
+                      'A city outside the circle counts as a guess, but you stay put. Unknown names cost nothing.',
+                    ),
+                  ]}
+                />
+              }
+              about={
+                <Text size="sm">
+                  {t('City data:')}{' '}
+                  <Anchor href="https://www.geonames.org/">GeoNames</Anchor> (
+                  <Anchor href="https://creativecommons.org/licenses/by/4.0/">
+                    CC BY 4.0
+                  </Anchor>
+                  ). {t('Borders:')}{' '}
+                  <Anchor href="https://www.naturalearthdata.com/">
+                    Natural Earth
+                  </Anchor>
+                  .
+                </Text>
+              }
+            />
+          }
+          stats={
+            <StatsModal
+              service={history}
+              scoreChart={{
+                title: t('Wins by cities typed'),
+                averageLabel: t('Average cities per win:'),
+                scoreLabel: t('Cities'),
+                rowLabel: (cities, wins, orMore) =>
+                  t('{cities} cities: {wins} wins')
+                    .replace('{cities}', `${cities}${orMore ? '+' : ''}`)
+                    .replace('{wins}', String(wins)),
+              }}
+            />
+          }
+        />
+      }
+      prompt={t('Get from {from} to {to}. Name a city inside the circle.')
+        .replace('{from}', from.name)
+        .replace('{to}', to.name)}
+      playing={!over}
+    >
+      {revealed && (
+        <GameResultSection ref={resultRef} gameStatus={gameStatus}>
+          <AnswerCard
+            gameStatus={gameStatus}
+            headline={route}
+            score={score}
+            share={share}
+          />
+        </GameResultSection>
+      )}
+
+      <RouteMap
+        from={from}
+        to={to}
+        path={state.guesses}
+        radiusKm={radius}
+        status={gameStatus}
+        showBest={gameStatus === 'lost' ? (bestRoute ?? undefined) : undefined}
+        onRevealDone={finishReveal}
+      />
+
+      {revealed && <MoreDailyGames />}
+
+      {!over && (
+        <>
+          <CityInput index={index} onCity={move} onName={submitName} />
+          {failed && (
+            <Text size="sm" role="alert">
+              {t('Could not load the cities.')}{' '}
+              <Button variant="default" size="compact-sm" onClick={retry}>
+                {t('Try again')}
+              </Button>
+            </Text>
+          )}
+          <Button
+            variant="subtle"
+            color="gray"
+            c="dimmed"
+            size="compact-sm"
+            // With no cities there is no route to show.
+            disabled={!index}
+            onClick={giveUp}
+          >
+            {t('Give up')}
+          </Button>
+        </>
+      )}
+
+      <EndDialog
+        gameStatus={gameStatus}
+        ready={revealed && !restoredFinished}
+        resultRef={resultRef}
+        headline={route}
+        score={score}
+        share={share}
+      />
+    </GameLayout>
+  );
+}

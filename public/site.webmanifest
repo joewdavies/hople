@@ -1,0 +1,23 @@
+{
+  "name": "Hople",
+  "short_name": "Hople",
+  "description": "A daily geography game: get from one city to another by naming cities inside the circle.",
+  "start_url": "/hople/",
+  "scope": "/hople/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#006E5C",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/hople/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/hople/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { expectWithoutScrolling } from '@joewdavies/minigame-kit/playwright';
+import { geoDistance, geoInterpolate } from 'd3-geo';
+import { readFileSync } from 'node:fs';
+
+type City = { name: string; lat: number; lon: number };
+const routes = JSON.parse(readFileSync('src/data/routes.json', 'utf8')) as {
+  from: City;
+  to: City;
+}[];
+// The first puzzle day plays the first route.
+const { from, to } = routes[0]!;
+
+// Made-up cities along the way, under 500 km apart, and one on the far side.
+const a: [number, number] = [from.lon, from.lat];
+const b: [number, number] = [to.lon, to.lat];
+const steps = Math.ceil((geoDistance(a, b) * 6371) / 500);
+const hops = Array.from({ length: steps - 1 }, (_, i) => `Hopton ${i + 1}`);
+const row = (id: number, name: string, [lon, lat]: [number, number]) => [
+  900000 + id,
+  name,
+  'PT',
+  '',
+  lat,
+  lon,
+  1000,
+  [],
+];
+const cities = [
+  ...hops.map((name, i) => row(i, name, geoInterpolate(a, b)((i + 1) / steps))),
+  row(999, 'Farville', [from.lon + 180, -from.lat]),
+];
+
+async function axe(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
+}
+
+test('a miss, a hop and a win on a small phone', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-01T12:00:00+01:00'));
+  await page.route('**/data/cities.json', (r) => r.fulfill({ json: cities }));
+  await page.route('**/games.json', (r) => r.fulfill({ json: { games: [] } }));
+  await page.goto('./');
+  const input = page.getByRole('combobox', { name: 'City' });
+  await expect(input).toHaveAttribute('placeholder', 'Type a city');
+  await expectWithoutScrolling(page, input);
+  await axe(page);
+  const map = page.getByRole('group', { name: 'Map' });
+  const send = async (name: string) => {
+    await input.fill(name);
+    await input.press('Enter');
+  };
+
+  await send('Nowhere at all');
+  await expect(page.getByText('No city found called')).toBeVisible();
+  await expect(map).not.toContainText('Nowhere');
+
+  await send('Farville');
+  await expect(map).toContainText('Farville (outside the circle)');
+  await expect(map).toContainText(`You are in ${from.name}`);
+
+  // The first hop by tapping its suggestion.
+  await input.fill(hops[0]!);
+  await page.getByRole('option', { name: /Hopton 1,/ }).click();
+  await expect(map).toContainText('You are in Hopton 1');
+
+  const dialog = page.getByRole('dialog', { name: 'You won!' });
+  for (const name of hops.slice(1)) {
+    if (!(await input.isVisible())) break;
+    await send(name);
+  }
+  await expect(dialog).toBeVisible();
+  // axe must not read the dialog half faded in.
+  await page.waitForTimeout(600);
+  await axe(page);
+  await dialog.getByRole('button', { name: 'See result' }).click();
+  await expectWithoutScrolling(
+    page,
+    page.getByRole('region', { name: 'Game result' }).getByRole('heading'),
+    page.getByRole('button', { name: 'Share result' }).first(),
+  );
+});

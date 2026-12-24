@@ -1,2 +1,10 @@
+node_modules
+dist
+test-results
+playwright-report
+pipeline/cache
+pipeline/.venv
+__pycache__
 pipeline/cache/
 node_modules/
+.claude/
