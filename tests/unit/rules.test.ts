@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import routes from '../../src/data/routes.json';
 import { routeFor } from '../../src/game';
 import { normalize } from '../../src/lib/normalize';
 import {
+  bestKnownRoute,
   buildIndex,
   distanceKm,
   inside,
@@ -84,6 +87,33 @@ describe('rules', () => {
     expect(path?.map((c) => c.id)).toEqual([2, 8]);
     expect(shortestPath(index.cities, city(1), city(2), 600)).toEqual([]);
     expect(shortestPath(index.cities, city(1), city(7), 600)).toBeNull();
+  });
+
+  it('knows only well-known cities for the best route', () => {
+    const cities = buildIndex([
+      row(1, 'Start', 0),
+      row(2, 'Village', 5, 299_999),
+      row(3, 'End', 10),
+      row(4, 'Town', 4, 300_000),
+      row(5, 'City', 8, 300_000),
+    ]).cities;
+    const [start, end] = [cities[0]!, cities[2]!];
+    expect(shortestPath(cities, start, end, 600)?.map((c) => c.id)).toEqual([
+      2,
+    ]);
+    expect(bestKnownRoute(cities, start, end, 600)?.map((c) => c.id)).toEqual([
+      4, 5,
+    ]);
+  });
+
+  it('has these best counts on the real routes', () => {
+    const rows = JSON.parse(
+      readFileSync('public/data/cities.json', 'utf8'),
+    ) as CityRow[];
+    const { cities } = buildIndex(rows);
+    expect(
+      routes.map((r) => bestKnownRoute(cities, r.from, r.to, 600)?.length),
+    ).toEqual([4, 4, 3, 3, 3]);
   });
 
   it('cycles the routes by day, also before the first puzzle', () => {

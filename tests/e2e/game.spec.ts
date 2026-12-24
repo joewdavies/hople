@@ -17,18 +17,25 @@ const a: [number, number] = [from.lon, from.lat];
 const b: [number, number] = [to.lon, to.lat];
 const steps = Math.ceil((geoDistance(a, b) * 6371) / 500);
 const hops = Array.from({ length: steps - 1 }, (_, i) => `Hopton ${i + 1}`);
-const row = (id: number, name: string, [lon, lat]: [number, number]) => [
-  900000 + id,
-  name,
-  'PT',
-  '',
-  lat,
-  lon,
-  1000,
-  [],
-];
+// Well-known cities 300 to 350 km apart: two are too far for one hop, so the
+// best known route is longer than the one through the small towns.
+const bigSteps = Math.ceil((geoDistance(a, b) * 6371) / 350);
+const row = (
+  id: number,
+  name: string,
+  [lon, lat]: [number, number],
+  population = 1000,
+) => [900000 + id, name, 'PT', '', lat, lon, population, []];
 const cities = [
   ...hops.map((name, i) => row(i, name, geoInterpolate(a, b)((i + 1) / steps))),
+  ...Array.from({ length: bigSteps - 1 }, (_, i) =>
+    row(
+      500 + i,
+      `Bigton ${i + 1}`,
+      geoInterpolate(a, b)((i + 1) / bigSteps),
+      500_000,
+    ),
+  ),
   row(999, 'Farville', [from.lon + 180, -from.lat]),
 ];
 
@@ -73,10 +80,16 @@ test('a miss, a hop and a win on a small phone', async ({ page }) => {
     await send(name);
   }
   await expect(dialog).toBeVisible();
+  await expect(page.getByTestId('announcer')).toContainText(
+    'You beat the best route!',
+  );
   // axe must not read the dialog half faded in.
   await page.waitForTimeout(600);
   await axe(page);
   await dialog.getByRole('button', { name: 'See result' }).click();
+  await expect(page.getByRole('region', { name: 'Game result' })).toContainText(
+    'You beat the best route!',
+  );
   await expectWithoutScrolling(
     page,
     page.getByRole('region', { name: 'Game result' }).getByRole('heading'),

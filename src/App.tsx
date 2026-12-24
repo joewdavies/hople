@@ -22,11 +22,11 @@ import { CityInput } from './CityInput';
 import routes from './data/routes.json';
 import { game, history, routeFor } from './game';
 import {
+  bestKnownRoute,
   buildIndex,
   inside,
   radiusFrom,
   resolve,
-  shortestPath,
   type City,
   type CityIndex,
   type CityRow,
@@ -114,9 +114,10 @@ export function App() {
   const count = state.guesses.length;
 
   const bestRoute = useMemo(
-    () => index && shortestPath(index.cities, from, to, radius),
+    () => index && bestKnownRoute(index.cities, from, to, radius),
     [index],
   );
+  const beats = (typed: number) => !!bestRoute && typed < bestRoute.length;
   const score = bestRoute
     ? `${count} (${t('best')} ${bestRoute.length})`
     : `${count}`;
@@ -155,6 +156,7 @@ export function App() {
       announce(message);
     } else if (status(next) === 'won') {
       announce(`${city.name}. ${to.name}. ${t('You won!')}`);
+      if (beats(next.guesses.length)) announce(t('You beat the best route!'));
     } else {
       announce(`${t('You are in')} ${city.name}.`);
     }
@@ -236,6 +238,11 @@ export function App() {
             gameStatus={gameStatus}
             headline={route}
             score={score}
+            detail={
+              gameStatus === 'won' && beats(count)
+                ? t('You beat the best route!')
+                : undefined
+            }
             share={share}
           />
         </GameResultSection>
