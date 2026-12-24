@@ -38,7 +38,7 @@
 Step 3 (city list) in a new session. It needs Joe's original brief: paste
 section 4 and the rules into the new session's prompt.
 
-## Kit (v0.11.1 pinned)
+## Kit (v0.12.1 pinned)
 
 `useDailyRound`, `EndDialog`, `AnswerCard`, `ResultShare`, `StatsModal`
 (`scoreChart`), `MoreDailyGames`, `announce`, `OnScreenKeyboard` are used as is.
