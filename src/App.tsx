@@ -300,7 +300,7 @@ export function App() {
         path={state.guesses}
         radiusKm={radius}
         status={gameStatus}
-        showBest={gameStatus === 'lost' ? (bestRoute ?? undefined) : undefined}
+        showBest={over ? (bestRoute ?? undefined) : undefined}
         onRevealDone={finishReveal}
       />
 

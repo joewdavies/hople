@@ -7,7 +7,7 @@ export const mapDurations = {
   /** The whole route again after a win: per hop, and at most in all. */
   replayHop: 300,
   replayMax: 1800,
-  /** The good route being drawn after giving up. */
+  /** The good route being drawn, after a win or giving up. */
   best: 1200,
   /** A last look at the map before the result. */
   hold: 500,

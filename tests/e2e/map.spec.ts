@@ -137,7 +137,7 @@ test.describe('with motion', () => {
     await expect(canvas).toHaveAttribute('data-playing', 'true');
     const result = page.getByRole('region', { name: 'Game result' });
     await expect(result).toHaveCount(0);
-    await expect(result).toBeAttached();
+    await expect(result).toBeAttached({ timeout: 10_000 }); // the best route draws too
     await expect(canvas).toHaveAttribute('data-playing', 'false');
   });
 });

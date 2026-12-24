@@ -144,6 +144,15 @@ export function stepsBetween(
     ];
   }
 
+  // The good route, drawn once the player's own has played.
+  const drawBest: Step = {
+    ms: mapDurations.best,
+    frame,
+    scene: (p) => ({
+      ...end,
+      bestHops: (end.best.length - 1) * easeInOut(part(p, 0.2, 1)),
+    }),
+  };
   const steps: Step[] = [];
   if (guess) {
     // The round as it stood when the typed city was reached, won or not.
@@ -161,6 +170,7 @@ export function stepsBetween(
           : 1 - easeInOut(part(p, 0, 0.4));
         return {
           ...typed.scene,
+          bestHops: 0,
           ...flying(typed.scene, leg, t),
           ...(t === 0 && {
             stretch: 1 - 0.35 * Math.sin(Math.PI * (p / 0.14)),
@@ -184,6 +194,7 @@ export function stepsBetween(
           const landed = part(p, 0.75, 1);
           return {
             ...end,
+            bestHops: 0,
             ...flying(end, end.trail.length - 2, part(p, 0.1, 0.75)),
             ...(landed > 0 && {
               stretch: 1 - 0.4 * spring(landed),
@@ -200,19 +211,13 @@ export function stepsBetween(
         frame,
         scene: (p) => {
           const leg = Math.min(legs - 1, Math.floor(p * legs));
-          return { ...end, ...flying(end, leg, p * legs - leg) };
+          return { ...end, bestHops: 0, ...flying(end, leg, p * legs - leg) };
         },
       });
+      if (end.best.length) steps.push(drawBest);
     }
   } else if (end.best.length && now.showBest !== before.showBest) {
-    steps.push({
-      ms: mapDurations.best,
-      frame,
-      scene: (p) => ({
-        ...end,
-        bestHops: (end.best.length - 1) * easeInOut(part(p, 0.2, 1)),
-      }),
-    });
+    steps.push(drawBest);
   }
   if (now.status !== 'playing' && steps.length)
     steps.push({
