@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Real routes and cities. Route 1 is Lisbon to Berlin, route 2 starts in Rio.
+// Real routes and cities. Route 1 is Lisbon to Berlin, route 2 starts in Porto
+// Alegre.
 async function open(page: Page, query = '') {
   await page.goto(`./${query}`);
   const input = page.getByRole('combobox', { name: 'City' });
@@ -24,16 +25,17 @@ test.beforeEach(async ({ page }) => {
 
 test('a reload resumes, during and after the round', async ({ page }) => {
   const { map, say } = await open(page);
-  await say('Madrid');
-  await expect(map).toContainText('You are in Madrid');
+  await say('Seville');
+  await expect(map).toContainText('You are in Seville');
   await page.reload();
-  await expect(map).toContainText('You are in Madrid');
+  await expect(map).toContainText('You are in Seville');
 
-  for (const name of ['Barcelona', 'Lyon', 'Frankfurt']) await say(name);
+  for (const name of ['Madrid', 'Bilbao', 'Nantes', 'Paris', 'Essen'])
+    await say(name);
   const result = page.getByRole('region', { name: 'Game result' });
-  await expect(result).toContainText('4 (best 4)');
+  await expect(result).toContainText('6 (best 6)');
   await page.reload();
-  await expect(result).toContainText('4 (best 4)');
+  await expect(result).toContainText('6 (best 6)');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
   // With the cities failing, the finished round can still ask for them again.
@@ -44,21 +46,19 @@ test('a reload resumes, during and after the round', async ({ page }) => {
   await expect(again).toBeVisible();
   fail = false;
   await again.click();
-  await expect(result).toContainText('4 (best 4)');
+  await expect(result).toContainText('6 (best 6)');
 });
 
-test('each preview route and size keeps its own round', async ({ page }) => {
-  let round = await open(page, '?route=1&r=600');
-  await round.say('Madrid');
-  await expect(round.map).toContainText('You are in Madrid');
-  for (const query of ['', '?r=800', '?route=1&r=450']) {
-    round = await open(page, query);
-    await expect(round.map).toContainText('You are in Lisbon');
-  }
-  round = await open(page, '?route=2');
-  await expect(round.map).toContainText('You are in Rio de Janeiro');
-  round = await open(page, '?route=1&r=600');
-  await expect(round.map).toContainText('You are in Madrid');
+test('each preview route keeps its own round', async ({ page }) => {
+  let round = await open(page, '?route=1');
+  await round.say('Seville');
+  await expect(round.map).toContainText('You are in Seville');
+  round = await open(page);
+  await expect(round.map).toContainText('You are in Lisbon');
+  round = await open(page, '?route=6');
+  await expect(round.map).toContainText('You are in London');
+  round = await open(page, '?route=1');
+  await expect(round.map).toContainText('You are in Seville');
 });
 
 test('before the first puzzle the share shows the route number', async ({
@@ -76,6 +76,6 @@ test('before the first puzzle the share shows the route number', async ({
   await dialog.getByRole('button', { name: 'Share result' }).click();
   await expect(page.locator('body')).toHaveAttribute(
     'data-shared',
-    /^Hople #2 Rio de Janeiro → Fortaleza/,
+    /^Hople #2 Porto Alegre → Natal/,
   );
 });

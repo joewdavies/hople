@@ -26,8 +26,8 @@ test.describe('with the keyboard open', () => {
   test('map and input share what is left of the screen', async ({ page }) => {
     const { map, input, say } = await open(page);
     await input.focus();
-    await say('Madrid');
-    await expect(map).toContainText('You are in Madrid');
+    await say('Seville');
+    await expect(map).toContainText('You are in Seville');
     await expectWithoutScrolling(page, map, input);
     expect((await map.boundingBox())!.height).toBeGreaterThanOrEqual(160);
   });
@@ -50,15 +50,14 @@ test.describe('with motion', () => {
     page,
   }) => {
     const { map, canvas, say } = await open(page);
-    await say('Madrid');
+    await say('Seville');
     await expect(canvas).toHaveAttribute('data-playing', 'true');
     // Typed while the marker is in the air, or still reaching for a miss.
     await say('Tokyo');
-    await say('Barcelona');
-    await say('Lyon');
-    await expect(map).toContainText('You are in Lyon');
+    for (const name of ['Madrid', 'Bilbao', 'Nantes', 'Paris']) await say(name);
+    await expect(map).toContainText('You are in Paris');
     await expect(canvas).toHaveAttribute('data-playing', 'false');
-    await say('Frankfurt');
+    await say('Essen');
     await expect(map).toContainText('You are in Berlin');
     await expect(canvas).toHaveAttribute('data-playing', 'true');
     const result = page.getByRole('region', { name: 'Game result' });
@@ -72,7 +71,7 @@ test('without motion the map is still, and a miss shows briefly', async ({
   page,
 }) => {
   const { canvas, say } = await open(page);
-  await say('Madrid');
+  await say('Seville');
   await expect(canvas).toHaveAttribute('data-playing', 'false');
   await say('Tokyo');
   await expect(canvas).toHaveAttribute('data-playing', 'true');
@@ -88,7 +87,7 @@ test('the game works without borders and asks for them again', async ({
   );
   const { map, say } = await open(page);
   const again = page.waitForResponse('**/borders.json');
-  await say('Madrid');
+  await say('Seville');
   await again;
-  await expect(map).toContainText('You are in Madrid');
+  await expect(map).toContainText('You are in Seville');
 });

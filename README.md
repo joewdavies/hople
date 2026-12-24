@@ -8,7 +8,8 @@ npm install
 npm run dev
 ```
 
-`?r=450`, `600` (default) or `800` tries another circle size.
+The circle scales with the route: its radius is the distance from start to
+destination / 5.15. `?route=1` to `6` previews a route.
 
 Checks: `npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
 (`PW_CHANNEL=msedge` uses an installed browser).

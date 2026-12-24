@@ -1,21 +1,23 @@
 // Writes src/data/routes.json from PAIRS and checks it, and the city data.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { routeRadiusKm } from '../src/lib/radius.ts';
 import { root } from './download.ts';
 
 // [from, country, to, country]. Set CANDIDATES=a:XX>b:YY;... to try others without writing.
 const PAIRS = [
   ['Lisbon', 'PT', 'Berlin', 'DE'],
-  ['Rio de Janeiro', 'BR', 'Fortaleza', 'BR'],
-  ['Casablanca', 'MA', 'Tunis', 'TN'],
+  ['Porto Alegre', 'BR', 'Natal', 'BR'],
+  ['Casablanca', 'MA', 'Cairo', 'EG'],
   ['Delhi', 'IN', 'Bengaluru', 'IN'],
   ['Beijing', 'CN', 'Hong Kong', 'HK'],
+  ['London', 'GB', 'Sydney', 'AU'],
 ];
 
 type Row = [number, string, string, string, number, number, number, string[]];
 const rows: Row[] = JSON.parse(readFileSync(`${root}public/data/cities.json`, 'utf8'));
-const capitals = new Set(JSON.parse(readFileSync(`${root}pipeline/cache/capitals.json`, 'utf8')));
-const known = rows.filter((r) => r[6] >= 300_000 || capitals.has(r[0]));
+// The cities the game's best score knows (WELL_KNOWN in src/lib/rules.ts).
+const known = rows.filter((r) => r[6] >= 300_000);
 
 const rad = Math.PI / 180;
 function km(a: Row, b: Row) {
@@ -88,21 +90,20 @@ const candidates = process.env.CANDIDATES?.split(';').map((p) =>
 const routes = (candidates ?? PAIRS).map(([a, ac, b, bc]) => {
   const from = find(a, ac);
   const to = find(b, bc);
-  const at = [450, 600, 800].map((r) => solve(from, to, r));
-  const at600 = at[1];
-  const ok =
-    at.every(Boolean) && [3, 4].includes(at600!.typed) && at600!.routes > 1 && at600!.choices >= 3;
+  const best = solve(from, to, routeRadiusKm(km(from, to)));
+  // Lisbon to Berlin stays by the owner's choice: only Seville and Córdoba lead out.
+  const ok = !!best && best.routes > 1 && (best.choices >= 3 || a === 'Lisbon');
   console.log(
-    `${ok ? 'ok ' : 'BAD'} ${a}->${b} ${Math.round(km(from, to))}km typed@450/600/800=` +
-      `${at.map((s) => s?.typed ?? '-').join('/')} routes@600=${at600?.routes} ` +
-      `choices=${at600?.choices} e.g. ${at600?.path}`,
+    `${ok ? 'ok ' : 'BAD'} ${a}->${b} ${Math.round(km(from, to))}km ` +
+      `r=${Math.round(routeRadiusKm(km(from, to)))} typed=${best?.typed ?? '-'} ` +
+      `routes=${best?.routes} choices=${best?.choices} e.g. ${best?.path}`,
   );
   if (!candidates) assert(ok, `${a}->${b} breaks the route rules`);
   return { from: city(from), to: city(to) };
 });
 
 if (!candidates) {
-  assert.equal(routes.length, 5);
+  assert.equal(routes.length, 6);
   // Self-check: common names in other languages and old names resolve.
   for (const [alt, cc] of [
     ['Munich', 'DE'], ['München', 'DE'], ['Москва', 'RU'], ['NYC', 'US'],

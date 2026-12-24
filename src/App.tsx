@@ -24,34 +24,34 @@ import { game, history, routeFor } from './game';
 import {
   bestKnownRoute,
   buildIndex,
+  distanceKm,
   inside,
-  radiusFrom,
   resolve,
   type City,
   type CityIndex,
   type CityRow,
 } from './lib/rules';
+import { routeRadiusKm } from './lib/radius';
 import { RouteMap, type Guess } from './map/RouteMap';
 
 const day = todayKeyLocal();
 const params = new URLSearchParams(window.location.search);
-// shortcut: preview-only ?route=1..5 and ?r, to try every route and size;
-// remove at launch.
-const preview = params.has('route') || params.has('r');
+// shortcut: preview-only ?route=1..6, to try every route; remove at launch.
+const preview = params.has('route');
 const picked: (typeof routes)[number] =
   routes[Number(params.get('route')) - 1] ?? routeFor(day, routes);
 const { from, to } = picked;
-const radius = radiusFrom(window.location.search);
+const radius = routeRadiusKm(distanceKm(from, to));
 const routeNumber = routes.indexOf(picked) + 1;
 // A preview round is saved by itself, so switching never touches another.
-const roundDay = preview ? `${day}:${routeNumber}:${radius}` : day;
+const roundDay = preview ? `${day}:${routeNumber}` : day;
 // Before the first puzzle there is no day to count, so the route's number.
 const puzzle =
   preview || day < game.firstPuzzle
     ? routeNumber
     : puzzleNumberFor(game.firstPuzzle, day);
 // A saved round of another route or circle size starts afresh.
-const key = `${from.id}-${to.id}-${radius}`;
+const key = `${from.id}-${to.id}-${Math.round(radius)}`;
 const route = `${from.name} → ${to.name}`;
 
 type State = { key: string; guesses: Guess[]; gaveUp: boolean };

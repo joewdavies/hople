@@ -12,14 +12,14 @@ const routes = JSON.parse(readFileSync('src/data/routes.json', 'utf8')) as {
 // The first puzzle day plays the first route.
 const { from, to } = routes[0]!;
 
-// Made-up cities along the way, under 500 km apart, and one on the far side.
+// Made-up cities along the way, under 450 km apart, and one on the far side.
 const a: [number, number] = [from.lon, from.lat];
 const b: [number, number] = [to.lon, to.lat];
-const steps = Math.ceil((geoDistance(a, b) * 6371) / 500);
+const steps = Math.ceil((geoDistance(a, b) * 6371) / 450);
 const hops = Array.from({ length: steps - 1 }, (_, i) => `Hopton ${i + 1}`);
-// Well-known cities 300 to 350 km apart: two are too far for one hop, so the
+// Well-known cities 250 to 300 km apart: two are too far for one hop, so the
 // best known route is longer than the one through the small towns.
-const bigSteps = Math.ceil((geoDistance(a, b) * 6371) / 350);
+const bigSteps = Math.ceil((geoDistance(a, b) * 6371) / 300);
 const row = (
   id: number,
   name: string,

@@ -24,17 +24,11 @@ export type CityRow = [
   string[],
 ];
 
-export const RADII = [450, 600, 800] as const;
 /** A city that looks on the line is inside. */
 const TOLERANCE = 1.02;
 const EARTH_KM = 6371.0088;
 const SUGGESTIONS = 6;
 const WELL_KNOWN = 300_000;
-
-export const radiusFrom = (search: string): number => {
-  const r = Number(new URLSearchParams(search).get('r'));
-  return (RADII as readonly number[]).includes(r) ? r : 600;
-};
 
 export const distanceKm = (a: City, b: City) =>
   geoDistance([a.lon, a.lat], [b.lon, b.lat]) * EARTH_KM;

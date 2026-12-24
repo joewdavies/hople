@@ -8,13 +8,13 @@ import {
   buildIndex,
   distanceKm,
   inside,
-  radiusFrom,
   resolve,
   shortestPath,
   suggest,
   type City,
   type CityRow,
 } from '../../src/lib/rules';
+import { routeRadiusKm } from '../../src/lib/radius';
 
 // Along the equator, one degree is about 111 km.
 const row = (
@@ -60,10 +60,9 @@ describe('rules', () => {
     expect(inside(city(1), at(614), 600)).toBe(false);
   });
 
-  it('takes the circle size from the URL', () => {
-    expect(radiusFrom('?r=800')).toBe(800);
-    expect(radiusFrom('?r=801')).toBe(600);
-    expect(radiusFrom('')).toBe(600);
+  it('scales the circle with the route', () => {
+    const [lisbon, berlin] = [routes[0]!.from, routes[0]!.to];
+    expect(routeRadiusKm(distanceKm(lisbon, berlin))).toBeCloseTo(450, -1);
   });
 
   it('resolves a shared name by the circle, then size', () => {
@@ -112,8 +111,16 @@ describe('rules', () => {
     ) as CityRow[];
     const { cities } = buildIndex(rows);
     expect(
-      routes.map((r) => bestKnownRoute(cities, r.from, r.to, 600)?.length),
-    ).toEqual([4, 4, 3, 3, 3]);
+      routes.map(
+        (r) =>
+          bestKnownRoute(
+            cities,
+            r.from,
+            r.to,
+            routeRadiusKm(distanceKm(r.from, r.to)),
+          )?.length,
+      ),
+    ).toEqual([6, 5, 6, 5, 5, 5]);
   });
 
   it('cycles the routes by day, also before the first puzzle', () => {
