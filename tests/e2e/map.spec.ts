@@ -13,6 +13,9 @@ async function open(page: Page) {
     map,
     canvas: map.locator('canvas'),
     input,
+    /** The phone's own keyboard is what shrinks the screen. */
+    useSystemKeyboard: () =>
+      page.getByRole('button', { name: 'System keyboard' }).tap(),
     say: async (name: string) => {
       await input.fill(name);
       await input.press('Enter');
@@ -24,8 +27,11 @@ test.describe('with the keyboard open', () => {
   test.use({ viewport: { width: 360, height: 360 } });
 
   test('map and input share what is left of the screen', async ({ page }) => {
-    const { map, input, say } = await open(page);
-    await input.focus();
+    const { map, input, say, useSystemKeyboard } = await open(page);
+    // Ours is not made for so short a screen until the phone's replaces it.
+    await useSystemKeyboard();
+    await expect(input).toHaveAttribute('inputmode', 'text');
+    await expect(input).toBeFocused();
     await say('Seville');
     await expect(map).toContainText('You are in Seville');
     await expectWithoutScrolling(page, map, input);
@@ -34,13 +40,82 @@ test.describe('with the keyboard open', () => {
 });
 
 test('the map follows the height the keyboard leaves', async ({ page }) => {
-  const { map, input } = await open(page);
+  const { map, input, useSystemKeyboard } = await open(page);
+  await useSystemKeyboard();
   const tall = (await map.boundingBox())!.height;
   await page.setViewportSize({ width: 360, height: 360 });
   await expect
     .poll(async () => (await map.boundingBox())!.height)
     .toBeLessThan(tall);
   await expectWithoutScrolling(page, map, input);
+});
+
+for (const height of [640, 560])
+  test(`a hop with only our keyboard, 360x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height });
+    const { map, input } = await open(page);
+    const keyboard = page.getByRole('group', { name: 'Keyboard' });
+    const press = (name: string) =>
+      keyboard.getByRole('button', { name, exact: true }).tap();
+    const type = async (word: string) => {
+      for (const letter of word) await press(letter);
+    };
+    await expect(input).toHaveAttribute('inputmode', 'none');
+
+    await type('SEVILX');
+    await press('Backspace');
+    await type('L');
+    await expect(input).toHaveValue('sevill');
+    const first = page.getByRole('option', { name: /^Seville, Spain/ });
+    await expect(first).toBeVisible();
+    await expectWithoutScrolling(page, map, first, input, keyboard);
+    // Nothing covers the input or the map.
+    const list = page.getByRole('listbox');
+    const bottom = async (of: typeof map) => {
+      const box = (await of.boundingBox())!;
+      return box.y + box.height;
+    };
+    await expect
+      .poll(async () => (await list.boundingBox())!.y - (await bottom(map)))
+      .toBeGreaterThanOrEqual(0);
+    expect(await bottom(list)).toBeLessThanOrEqual(
+      (await input.boundingBox())!.y,
+    );
+    await first.tap();
+    await expect(map).toContainText('You are in Seville');
+
+    await type('XQ');
+    await press('Enter');
+    const toast = page.getByRole('alert').filter({ hasText: 'No city found' });
+    await expect(toast).toBeVisible();
+    await expect
+      .poll(
+        async () => (await keyboard.boundingBox())!.y - (await bottom(toast)),
+      )
+      .toBeGreaterThanOrEqual(0);
+
+    // Enter sends the typed name, with no accents needed.
+    await type('MALAGA');
+    await press('Enter');
+    await expect(map).toContainText('You are in Málaga');
+
+    // The phone's keyboard takes over until the input is left.
+    await press('System keyboard');
+    await expect(keyboard).toHaveCount(0);
+    await expect(input).toBeFocused();
+    await input.blur();
+    await expect(keyboard).toBeVisible();
+    await expect(input).toHaveAttribute('inputmode', 'none');
+  });
+
+test.describe('on a desktop', () => {
+  test.use({ hasTouch: false, isMobile: false });
+
+  test('there is no keyboard of ours', async ({ page }) => {
+    const { input } = await open(page);
+    await expect(page.getByRole('group', { name: 'Keyboard' })).toHaveCount(0);
+    await expect(input).not.toHaveAttribute('inputmode');
+  });
 });
 
 test.describe('with motion', () => {

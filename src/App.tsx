@@ -1,4 +1,5 @@
 import { Anchor, Button, Text } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import {
   AnswerCard,
@@ -98,6 +99,9 @@ const toast = (message: string) =>
 
 export function App() {
   const { t } = useLanguage();
+  const touch = !!useMediaQuery('(pointer: coarse)', false, {
+    getInitialValueInEffect: false,
+  });
   const { index, failed, retry } = useCities();
   const {
     state,
@@ -195,6 +199,21 @@ export function App() {
     announce(t('Game over'));
   }
 
+  const quit = (
+    <Button
+      variant="subtle"
+      color="gray"
+      c="dimmed"
+      size="compact-sm"
+      flex="none"
+      // With no cities there is no route to show.
+      disabled={!index}
+      onClick={giveUp}
+    >
+      {t('Give up')}
+    </Button>
+  );
+
   return (
     <GameLayout
       header={
@@ -249,7 +268,12 @@ export function App() {
           }
         />
       }
-      prompt={t('Get from {from} to {to}. Name a city inside the circle.')
+      // Short on phones: our keyboard leaves little height.
+      prompt={t(
+        touch
+          ? 'Get from {from} to {to}.'
+          : 'Get from {from} to {to}. Name a city inside the circle.',
+      )
         .replace('{from}', from.name)
         .replace('{to}', to.name)}
       playing={!over}
@@ -294,18 +318,15 @@ export function App() {
 
       {!over && (
         <>
-          <CityInput index={index} onCity={move} onName={submitName} />
-          <Button
-            variant="subtle"
-            color="gray"
-            c="dimmed"
-            size="compact-sm"
-            // With no cities there is no route to show.
-            disabled={!index}
-            onClick={giveUp}
+          <CityInput
+            index={index}
+            onCity={move}
+            onName={submitName}
+            touch={touch}
           >
-            {t('Give up')}
-          </Button>
+            {quit}
+          </CityInput>
+          {!touch && quit}
         </>
       )}
 

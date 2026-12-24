@@ -1,0 +1,15 @@
+/* Three suggestions, less the stack's gap. */
+.hople-suggestions {
+  height: 114px;
+}
+
+/* Our keyboard is part of the page: toasts go above it and the input. */
+:root:has(.mgk-keyboard)
+  .mantine-Notifications-root[data-position='bottom-center'] {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 238px);
+}
+
+/* The kit centres it with auto margins, which shrink it in a column. */
+.mgk-keyboard {
+  width: 100%;
+}

@@ -13,3 +13,16 @@
   width: 100%;
   height: 100%;
 }
+
+/* With our keyboard (and its suggestions) below. */
+body:has(.mgk-keyboard) .hople-map {
+  height: clamp(
+    100px,
+    calc(var(--hople-visible-height) - 330px - var(--hople-suggestions, 0px)),
+    480px
+  );
+}
+
+body:has(.hople-suggestions) .hople-map {
+  --hople-suggestions: 118px;
+}
