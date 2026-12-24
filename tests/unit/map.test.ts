@@ -2,10 +2,11 @@ import { geoContains, geoInterpolate } from 'd3-geo';
 import { describe, expect, it } from 'vitest';
 import { placeNames } from '../../src/map/draw';
 import {
+  BUTTONS,
+  clampView,
   fit,
   reach,
   routeProjection,
-  viewBetween,
   type Point,
 } from '../../src/map/geometry';
 import { rest, stepsBetween, type Facts } from '../../src/map/steps';
@@ -79,18 +80,19 @@ describe('the camera', () => {
     }
   });
 
-  it('starts and ends exactly at its views', () => {
-    const a = { k: 1, x: 10, y: 20 };
-    const b = { k: 4, x: -50, y: 7 };
-    for (const [t, view] of [
-      [0, a],
-      [1, b],
-    ] as const) {
-      const got = viewBetween(a, b, t, size);
-      expect(got.k).toBeCloseTo(view.k);
-      expect(got.x).toBeCloseTo(view.x);
-      expect(got.y).toBeCloseTo(view.y);
-    }
+  it('leaves the buttons room beside the destination', () => {
+    const projection = routeProjection(lisbon, berlin);
+    const { frame, scene } = rest(facts, projection);
+    const view = fit(frame, size);
+    // The name of a destination, some 60 pixels, ends before them.
+    expect(view.k * scene.goal[0] + view.x + 66).toBeLessThanOrEqual(
+      size.width - BUTTONS.width,
+    );
+  });
+
+  it('never loses the globe', () => {
+    const view = clampView({ k: 0.1, x: 9999, y: -9999 }, 336, 160);
+    expect(view).toEqual({ k: 0.1, x: 168 + 200, y: 80 - 200 });
   });
 });
 
@@ -141,10 +143,16 @@ it('puts names above and right of their points, or leaves them out', () => {
     { at: [30, 40] as Point, wide: 60 },
     { at: [32, 41] as Point, wide: 60 },
     { at: [-40, 80] as Point, wide: 60 },
+    { at: [250, 80] as Point, wide: 60 },
   ];
-  const [first, crowded, outside] = placeNames(names, size.width, size.height);
+  const [first, crowded, outside, underButtons] = placeNames(
+    names,
+    size.width,
+    size.height,
+  );
   expect(first![0]).toBeGreaterThan(0);
   expect(first![1]).toBeLessThan(0);
   expect(crowded).toBeNull();
   expect(outside).toBeNull();
+  expect(underButtons).toBeNull();
 });

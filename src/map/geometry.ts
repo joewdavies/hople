@@ -44,6 +44,26 @@ export const reach = (city: City, radiusKm: number) =>
 
 export const radians = (km: number) => (km / KM_PER_DEGREE) * (Math.PI / 180);
 
+/** The corner under the kit's map buttons, top right: four, and their margin. */
+export const BUTTONS: Size = { width: 44, height: 146 };
+
+/** Least and greatest zoom: the whole globe, and a city's surroundings. */
+export const ZOOM = [0.02, 20] as const;
+
+/** Keeps the middle of the picture on the globe, a disc of twice the scale. */
+export function clampView(
+  { k, x, y }: MapView,
+  width: number,
+  height: number,
+): MapView {
+  const hold = (value: number, size: number) =>
+    Math.min(
+      size / 2 + 2 * SCALE * k,
+      Math.max(size / 2 - 2 * SCALE * k, value),
+    );
+  return { k, x: hold(x, width), y: hold(y, height) };
+}
+
 /** The view that shows all the points, as large as it can. */
 export function fit(
   points: Point[],
@@ -54,8 +74,8 @@ export function fit(
   const ys = points.map((p) => p[1]);
   const [left, right] = [Math.min(...xs), Math.max(...xs)];
   const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
-  // More room above and to the right, where the names go.
-  const [above, after] = [2 * pad, 4.5 * pad];
+  // More room above and to the right, for the names and the buttons.
+  const [above, after] = [2 * pad, 4.5 * pad + BUTTONS.width];
   const wide = Math.max(1, width - pad - after);
   const high = Math.max(1, height - above - pad);
   const k = Math.min(
@@ -73,22 +93,6 @@ export const mix = (a: Point, b: Point, t: number): Point => [
   a[0] + (b[0] - a[0]) * t,
   a[1] + (b[1] - a[1]) * t,
 ];
-
-/** Between two views, `t` from 0 to 1, zooming at an even pace. */
-export function viewBetween(
-  a: MapView,
-  b: MapView,
-  t: number,
-  { width, height }: Size,
-): MapView {
-  const middle = (v: MapView): Point => [
-    (width / 2 - v.x) / v.k,
-    (height / 2 - v.y) / v.k,
-  ];
-  const k = a.k * (b.k / a.k) ** t;
-  const [x, y] = mix(middle(a), middle(b), t);
-  return { k, x: width / 2 - k * x, y: height / 2 - k * y };
-}
 
 /** `t` of the way along the hop from a to b, an arc that bends upwards. */
 export function onArc(a: Point, b: Point, t: number): Point {

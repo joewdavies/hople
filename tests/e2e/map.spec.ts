@@ -123,33 +123,33 @@ test.describe('with motion', () => {
   test('a new guess takes over, and a win replays before the result', async ({
     page,
   }) => {
-    const { map, canvas, say } = await open(page);
+    const { map, say } = await open(page);
     await say('Seville');
-    await expect(canvas).toHaveAttribute('data-playing', 'true');
+    await expect(map).toHaveAttribute('data-playing', 'true');
     // Typed while the marker is in the air, or still reaching for a miss.
     await say('Tokyo');
     for (const name of ['Madrid', 'Bilbao', 'Nantes', 'Paris']) await say(name);
     await expect(map).toContainText('You are in Paris');
-    await expect(canvas).toHaveAttribute('data-playing', 'false');
+    await expect(map).toHaveAttribute('data-playing', 'false');
     await say('Essen');
     await expect(map).toContainText('You are in Berlin');
-    await expect(canvas).toHaveAttribute('data-playing', 'true');
+    await expect(map).toHaveAttribute('data-playing', 'true');
     const result = page.getByRole('region', { name: 'Game result' });
     await expect(result).toHaveCount(0);
     await expect(result).toBeAttached({ timeout: 10_000 }); // the best route draws too
-    await expect(canvas).toHaveAttribute('data-playing', 'false');
+    await expect(map).toHaveAttribute('data-playing', 'false');
   });
 });
 
 test('without motion the map is still, and a miss shows briefly', async ({
   page,
 }) => {
-  const { canvas, say } = await open(page);
+  const { map, say } = await open(page);
   await say('Seville');
-  await expect(canvas).toHaveAttribute('data-playing', 'false');
+  await expect(map).toHaveAttribute('data-playing', 'false');
   await say('Tokyo');
-  await expect(canvas).toHaveAttribute('data-playing', 'true');
-  await expect(canvas).toHaveAttribute('data-playing', 'false');
+  await expect(map).toHaveAttribute('data-playing', 'true');
+  await expect(map).toHaveAttribute('data-playing', 'false');
 });
 
 test('the game works without borders and asks for them again', async ({
@@ -164,4 +164,36 @@ test('the game works without borders and asks for them again', async ({
   await say('Seville');
   await again;
   await expect(map).toContainText('You are in Seville');
+});
+
+test('the map moves by hand, and the next guess frames it anew', async ({
+  page,
+}) => {
+  const { map, say } = await open(page);
+  const reset = map.getByRole('button', { name: 'Reset view' });
+  await expect(reset).toHaveCount(0);
+  for (const name of ['Seville', 'Tokyo']) {
+    await map.getByRole('button', { name: 'Zoom in' }).tap();
+    await expect(reset).toBeVisible();
+    await say(name);
+    await expect(map).toContainText(name);
+    await expect(reset).toHaveCount(0);
+  }
+  await map.getByRole('button', { name: 'Full screen', exact: true }).tap();
+  const full = page.getByRole('dialog', { name: 'Full screen map' });
+  expect(await full.boundingBox()).toMatchObject({ width: 360, height: 640 });
+  await full.getByRole('button', { name: 'Exit full screen' }).tap();
+  await expect(full).toHaveCount(0);
+});
+
+test('all the buttons fit the lowest map', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 460 });
+  const { map } = await open(page);
+  await map.getByRole('button', { name: 'Zoom in' }).tap();
+  await expectWithoutScrolling(page, map);
+  const box = (await map.boundingBox())!;
+  const last = (await map
+    .getByRole('button', { name: 'Reset view' })
+    .boundingBox())!;
+  expect(last.y + last.height).toBeLessThanOrEqual(box.y + box.height);
 });

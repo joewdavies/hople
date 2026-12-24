@@ -9,7 +9,6 @@ What the brief did not settle.
 - **Best score:** shortest path over cities of 300,000 or more, so that a
   smaller city can beat it.
 - **Preview:** `?route` and `?r` exist only until launch.
-- **Map:** its own canvas; SVG would redraw every border and `GameMap` pans and zooms.
 - **Checkpoint 1 (Joe):** the circle is no longer one fixed size. It is the
   route's distance / 5.15, which keeps Lisbon to Berlin at 450 km and gives
   every route a similar number of hops.
@@ -22,4 +21,7 @@ What the brief did not settle.
   done with only famous cities (a hand list in `pipeline/routes.ts`), in at most
   six, and at most one more than the best.
 - **Map controls (Joe):** the same as the other games' maps (`GameMap`); the map
-  still frames itself on every hop.
+  still frames itself on every guess. One finger moves it while playing, as all
+  of the page is then in view, and scrolls the page after the round.
+- **Score (Joe):** beside "shortest route", not "best" (reads as the player's own
+  best) nor "par".

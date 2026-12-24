@@ -19,7 +19,7 @@
 - Lisbon to Berlin and London to Sydney are exempt from the newer route checks (only
   Seville or Cordoba first). Decide at step 6 whether the rule holds as is.
 - City list is basic: GeoNames cities15000, no parts of cities.
-- Map is its own canvas in `src/map/`. Not tried on a real phone.
+- Map is drawn in `src/map/` on the kit's `GameMap`. Not tried on a real phone.
 
 ## To do later
 

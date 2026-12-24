@@ -105,14 +105,14 @@ test('a miss, a hop and a win on a small phone', async ({ page }) => {
   }
   await expect(dialog).toBeVisible();
   await expect(page.getByTestId('announcer')).toContainText(
-    'You beat the best route!',
+    'You found a shorter route!',
   );
   // axe must not read the dialog half faded in.
   await page.waitForTimeout(600);
   await axe(page);
   await dialog.getByRole('button', { name: 'See result' }).click();
   await expect(page.getByRole('region', { name: 'Game result' })).toContainText(
-    'You beat the best route!',
+    'You found a shorter route!',
   );
   await expectWithoutScrolling(
     page,

@@ -2,7 +2,7 @@ import { geoPath, type GeoProjection } from 'd3-geo';
 import type { MapView } from '@joewdavies/minigame-kit';
 import { mesh, feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
-import { onArc, SCALE, type Point, type reach } from './geometry';
+import { BUTTONS, onArc, SCALE, type Point, type reach } from './geometry';
 
 export type Borders = Topology<{ countries: GeometryCollection }>;
 export type Land = { land: Path2D; borders: Path2D };
@@ -56,7 +56,7 @@ export function placeNames(
   height: number,
 ): (Point | null)[] {
   const spot: Point = [6, -13];
-  const taken: Box[] = [];
+  const taken: Box[] = [[width - BUTTONS.width, 0, width, BUTTONS.height]];
   return names.map(({ at: [x, y], wide, must }) => {
     // Out of the picture: its name would point at nothing.
     if (x < 0 || y < 0 || x > width || y > height) return null;
@@ -76,6 +76,28 @@ export function placeNames(
   });
 }
 
+/** Sea, land and borders, under everything that moves. */
+export function paintLand(
+  context: CanvasRenderingContext2D,
+  land: Land,
+  view: MapView,
+  style: CSSStyleDeclaration,
+) {
+  const colour = (name: string) => style.getPropertyValue(`--hople-${name}`);
+  context.transform(view.k, 0, 0, view.k, view.x, view.y);
+  context.fillStyle = colour('sea');
+  // The whole globe is a disc of twice the scale.
+  context.beginPath();
+  context.arc(0, 0, 2 * SCALE, 0, 2 * Math.PI);
+  context.fill();
+  context.fillStyle = colour('land');
+  context.fill(land.land);
+  context.strokeStyle = colour('border');
+  context.lineWidth = 1 / view.k;
+  context.lineJoin = 'round';
+  context.stroke(land.borders);
+}
+
 export function draw(
   context: CanvasRenderingContext2D,
   scene: Scene,
@@ -85,26 +107,20 @@ export function draw(
     width,
     height,
     ratio,
-    land,
     projection,
   }: {
     view: MapView;
-    /** Where the camera is going: names are placed for it, so they hold still. */
+    /** Names are placed for this view: where the camera goes, so they hold still. */
     target: MapView;
     width: number;
     height: number;
     ratio: number;
-    land: Land | null;
     projection: GeoProjection;
   },
 ) {
   const style = getComputedStyle(context.canvas);
   const colour = (name: string) => style.getPropertyValue(`--hople-${name}`);
   const screen = () => context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  const world = () => {
-    screen();
-    context.transform(view.k, 0, 0, view.k, view.x, view.y);
-  };
   const seen = ([x, y]: Point, v = view): Point => [
     v.k * x + v.x,
     v.k * y + v.y,
@@ -117,26 +133,12 @@ export function draw(
   screen();
   context.globalAlpha = 1;
   context.lineCap = context.lineJoin = 'round';
-  context.setLineDash([]);
-  context.clearRect(0, 0, width, height);
-
-  if (land) {
-    world();
-    context.fillStyle = colour('sea');
-    // The whole globe is a disc of twice the scale.
-    disc([0, 0], 2 * SCALE);
-    context.fill();
-    context.fillStyle = colour('land');
-    context.fill(land.land);
-    context.strokeStyle = colour('border');
-    context.lineWidth = 1 / view.k;
-    context.stroke(land.borders);
-  }
 
   if (scene.circle) {
     context.globalAlpha = scene.circleAlpha;
     const outline = () => {
-      world();
+      screen();
+      context.transform(view.k, 0, 0, view.k, view.x, view.y);
       context.beginPath();
       geoPath(projection, context)(scene.circle!);
       screen();

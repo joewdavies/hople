@@ -1,17 +1,29 @@
 .hople-map {
-  position: relative;
   width: 100%;
   /* What the header, prompt, input and "Give up" leave of the visible screen. */
   height: clamp(160px, calc(var(--hople-visible-height) - 220px), 480px);
-  overflow: hidden;
-  border-radius: var(--mantine-radius-md);
-  background: var(--mgk-map-bg);
 }
 
-.hople-map canvas {
-  display: block;
-  width: 100%;
+.hople-map .mgk-map,
+.hople-map .mgk-map-box {
   height: 100%;
+  min-height: 0;
+}
+
+.hople-map .mgk-map-box {
+  container-type: size;
+}
+
+/* All four buttons fit the lowest map. */
+@container (max-height: 150px) {
+  .hople-map .mgk-map-buttons {
+    top: 2px;
+    right: 2px;
+  }
+
+  .hople-map .mgk-map-buttons button {
+    --ai-size: 24px !important;
+  }
 }
 
 /* With a phone's strip of suggestions below. */

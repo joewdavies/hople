@@ -144,7 +144,7 @@ export function App() {
   );
   const beats = (typed: number) => !!bestRoute && typed < bestRoute.length;
   const score = bestRoute
-    ? `${count} (${t('best')} ${bestRoute.length})`
+    ? `${count} (${t('shortest route')} ${bestRoute.length})`
     : `${count}`;
 
   const lines = useMemo(
@@ -158,7 +158,7 @@ export function App() {
     (gameStatus === 'lost'
       ? `${t('gave up after')} ${count}`
       : `${t('in')} ${count}`) +
-    (bestRoute ? ` (${t('best')} ${bestRoute.length})` : '');
+    (bestRoute ? ` (${t('shortest route')} ${bestRoute.length})` : '');
   const share = (
     <ResultShare history={history} lines={lines} firstLine={firstLine} />
   );
@@ -182,7 +182,7 @@ export function App() {
       announce(`${city.name} ${t('is outside the circle.')}`);
     } else if (status(next) === 'won') {
       announce(`${city.name}. ${to.name}. ${t('You won!')}`);
-      if (beats(next.guesses.length)) announce(t('You beat the best route!'));
+      if (beats(next.guesses.length)) announce(t('You found a shorter route!'));
     } else {
       announce(`${t('You are in')} ${city.name}.`);
     }
@@ -288,7 +288,7 @@ export function App() {
             score={score}
             detail={
               gameStatus === 'won' && beats(count)
-                ? t('You beat the best route!')
+                ? t('You found a shorter route!')
                 : undefined
             }
             share={share}
