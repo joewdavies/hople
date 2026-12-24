@@ -120,7 +120,7 @@ describe('rules', () => {
             routeRadiusKm(distanceKm(r.from, r.to)),
           )?.length,
       ),
-    ).toEqual([6, 5, 6, 5, 5, 5]);
+    ).toEqual([6, 5, 5, 5, 5, 5]);
   });
 
   it('cycles the routes by day, also before the first puzzle', () => {
