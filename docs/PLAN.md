@@ -23,8 +23,9 @@
 
 ## To do later
 
-- Kit: `OnScreenKeyboard` shrinks in column layouts (Hople sets width 100%);
-  fix in the next kit PR, with the place search.
+- Search speed: up to ~70 ms a keystroke at 4x slowdown with typo matching; fix
+  with the split city files in step 3.
+
 - Remove `?route` at launch.
 - Keep a finished day if the route list changes mid-day.
 - Best route draws after a win, wider and under the player's line. Translations.
@@ -37,7 +38,7 @@
 Step 3 (city list) in a new session. It needs Joe's original brief: paste
 section 4 and the rules into the new session's prompt.
 
-## Kit (v0.11.0 pinned)
+## Kit (v0.11.1 pinned)
 
 `useDailyRound`, `EndDialog`, `AnswerCard`, `ResultShare`, `StatsModal`
 (`scoreChart`), `MoreDailyGames`, `announce`, `OnScreenKeyboard` are used as is.

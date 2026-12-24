@@ -215,6 +215,7 @@ export function CityInput({
           </Group>
           {ours && (
             <OnScreenKeyboard
+              haptics
               onKey={(key) => type(key)}
               onBackspace={() => type('', 1)}
               onEnter={() =>
