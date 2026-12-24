@@ -18,3 +18,6 @@ What the brief did not settle.
 - **No single-country routes (Joe):** start and destination are in different
   countries (Hong Kong counts as China), and no country holds more than half of
   the best route's typed cities.
+- **Easy enough:** every route but Lisbon to Berlin and London to Sydney can be
+  done with only famous cities (a hand list in `pipeline/routes.ts`), in at most
+  six, and at most one more than the best.
