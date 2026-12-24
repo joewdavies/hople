@@ -100,6 +100,9 @@ export function App() {
     getInitialValueInEffect: false,
   });
   const { index, failed, retry } = useCities();
+  useEffect(() => {
+    document.title = `${game.name} — ${t('A daily city-hopping game')}`;
+  }, [t]);
   const [asking, setAsking] = useState(false);
   const {
     state,

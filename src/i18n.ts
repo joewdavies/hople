@@ -1,0 +1,158 @@
+// Hople's own sentences; everything shared is in the kit. Keys are English.
+import type { Translations } from '@joewdavies/minigame-kit';
+
+type Row = [en: string, es: string, fr: string, de: string];
+
+const rows: Row[] = [
+  [
+    'A daily city-hopping game',
+    'Un juego diario de saltar de ciudad en ciudad',
+    'Un jeu quotidien de ville en ville',
+    'Ein tägliches Städtehüpfspiel',
+  ],
+  [
+    'Get from {from} to {to}.',
+    'Ve de {from} a {to}.',
+    'Allez de {from} à {to}.',
+    'Reise von {from} nach {to}.',
+  ],
+  [
+    'Get from {from} to {to}. Name a city inside the circle.',
+    'Ve de {from} a {to}. Nombra una ciudad dentro del círculo.',
+    'Allez de {from} à {to}. Nommez une ville dans le cercle.',
+    'Reise von {from} nach {to}. Nenne eine Stadt im Kreis.',
+  ],
+  [
+    'Get from the start to the destination.',
+    'Ve desde la salida hasta el destino.',
+    'Allez du départ à la destination.',
+    'Komm vom Start zum Ziel.',
+  ],
+  [
+    'Type a city inside the circle: you hop there and the circle moves with you.',
+    'Escribe una ciudad dentro del círculo: saltas allí y el círculo se mueve contigo.',
+    'Saisissez une ville dans le cercle : vous y sautez et le cercle vous suit.',
+    'Gib eine Stadt im Kreis ein: Du springst dorthin und der Kreis wandert mit.',
+  ],
+  [
+    'When the destination is inside the circle, you hop there and win.',
+    'Cuando el destino está dentro del círculo, saltas allí y ganas.',
+    'Quand la destination est dans le cercle, vous y sautez et gagnez.',
+    'Liegt das Ziel im Kreis, springst du hin und gewinnst.',
+  ],
+  [
+    'A city outside the circle counts as a guess, but you stay put. Unknown names cost nothing.',
+    'Una ciudad fuera del círculo cuenta como intento, pero no te mueves. Los nombres desconocidos no cuentan.',
+    'Une ville hors du cercle compte comme un essai, mais vous restez sur place. Les noms inconnus ne comptent pas.',
+    'Eine Stadt außerhalb des Kreises zählt als Versuch, aber du bleibst stehen. Unbekannte Namen kosten nichts.',
+  ],
+  ['City data:', 'Datos de ciudades:', 'Données des villes :', 'Städtedaten:'],
+  ['Borders:', 'Fronteras:', 'Frontières :', 'Grenzen:'],
+  [
+    'Wins by cities typed',
+    'Victorias por ciudades escritas',
+    'Victoires par villes saisies',
+    'Siege nach eingegebenen Städten',
+  ],
+  [
+    'Average cities per win:',
+    'Promedio de ciudades por victoria:',
+    'Nombre moyen de villes par victoire :',
+    'Durchschnittliche Städte pro Sieg:',
+  ],
+  ['Cities', 'Ciudades', 'Villes', 'Städte'],
+  [
+    '{cities} cities: {wins} wins',
+    '{cities} ciudades: {wins} victorias',
+    '{cities} villes : {wins} victoires',
+    '{cities} Städte: {wins} Siege',
+  ],
+  [
+    'shortest route',
+    'ruta más corta',
+    'trajet le plus court',
+    'kürzeste Route',
+  ],
+  [
+    'Shortest route',
+    'Ruta más corta',
+    'Trajet le plus court',
+    'Kürzeste Route',
+  ],
+  ['Your route', 'Tu ruta', 'Votre trajet', 'Deine Route'],
+  [
+    'You found a shorter route!',
+    '¡Has encontrado una ruta más corta!',
+    'Vous avez trouvé un trajet plus court !',
+    'Du hast eine kürzere Route gefunden!',
+  ],
+  ['gave up after', 'abandono tras', 'abandon après', 'aufgegeben nach'],
+  ['in', 'en', 'en', 'in'],
+  ['You are in', 'Estás en', 'Vous êtes à', 'Du bist in'],
+  ['You are already in', 'Ya estás en', 'Vous êtes déjà à', 'Du bist schon in'],
+  ['already tried', 'ya probada', 'déjà essayée', 'schon probiert'],
+  [
+    'is outside the circle.',
+    'está fuera del círculo.',
+    'est hors du cercle.',
+    'liegt außerhalb des Kreises.',
+  ],
+  [
+    'outside the circle',
+    'fuera del círculo',
+    'hors du cercle',
+    'außerhalb des Kreises',
+  ],
+  [
+    'No city found called',
+    'No se ha encontrado ninguna ciudad llamada',
+    'Aucune ville trouvée nommée',
+    'Keine Stadt gefunden namens',
+  ],
+  ['One good route:', 'Una buena ruta:', 'Un bon trajet :', 'Eine gute Route:'],
+  ['Map', 'Mapa', 'Carte', 'Karte'],
+  ['City', 'Ciudad', 'Ville', 'Stadt'],
+  [
+    'Type a city',
+    'Escribe una ciudad',
+    'Saisissez une ville',
+    'Stadt eingeben',
+  ],
+  [
+    'Loading cities…',
+    'Cargando ciudades…',
+    'Chargement des villes…',
+    'Städte werden geladen…',
+  ],
+  [
+    'Did you mean…?',
+    '¿Quisiste decir…?',
+    'Vouliez-vous dire…?',
+    'Meintest du…?',
+  ],
+  [
+    'Could not load the cities.',
+    'No se han podido cargar las ciudades.',
+    'Impossible de charger les villes.',
+    'Die Städte konnten nicht geladen werden.',
+  ],
+  ['Try again', 'Reintentar', 'Réessayer', 'Erneut versuchen'],
+  ['Give up', 'Rendirse', 'Abandonner', 'Aufgeben'],
+  ['Give up?', '¿Rendirse?', 'Abandonner ?', 'Aufgeben?'],
+  [
+    'This ends today’s game as a loss.',
+    'La partida de hoy terminará como derrota.',
+    'La partie du jour se terminera par une défaite.',
+    'Das heutige Spiel endet damit als Niederlage.',
+  ],
+  ['Keep playing', 'Seguir jugando', 'Continuer à jouer', 'Weiterspielen'],
+];
+
+const column = (index: 1 | 2 | 3) =>
+  Object.fromEntries(rows.map((row) => [row[0], row[index]]));
+
+export const translations: Translations = {
+  es: column(1),
+  fr: column(2),
+  de: column(3),
+};

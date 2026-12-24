@@ -35,3 +35,22 @@ body:has(.hople-strip) .hople-map {
 body:has(.mgk-keyboard) .hople-map {
   height: clamp(100px, calc(var(--hople-visible-height) - 378px), 480px);
 }
+
+/* The legend of a finished round: a stroke of each line's colour. */
+.hople-key::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 4px;
+  margin-inline-end: 6px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+.hople-key-you::before {
+  background: var(--hople-you);
+}
+
+.hople-key-best::before {
+  background: var(--hople-best);
+}

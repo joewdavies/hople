@@ -1,4 +1,10 @@
-import { Box, useComputedColorScheme, VisuallyHidden } from '@mantine/core';
+import {
+  Box,
+  Group,
+  Text,
+  useComputedColorScheme,
+  VisuallyHidden,
+} from '@mantine/core';
 import {
   directionName,
   GameMap,
@@ -156,48 +162,63 @@ export function RouteMap(props: RouteMapProps) {
     ),
   );
   return (
-    <Box
-      ref={box}
-      role="group"
-      aria-label={t('Map')}
-      className="hople-map"
-      __vars={{ '--hople-visible-height': `${visibleHeight}px` }}
-    >
-      <GameMap
-        paint={paint}
-        over={over}
-        onSize={setSize}
-        home={home}
-        subject={`${from.id}-${to.id}`}
-        projection={projection}
-        zoom={ZOOM}
-        clamp={clampView}
-        // While playing, all of the page is in view: nothing to scroll to.
-        oneFinger={status === 'playing' ? 'map' : 'page'}
-        label={`${from.name} → ${to.name}`}
-      />
-      <VisuallyHidden>
-        <p>
-          {t('You are in')} {here.name}
-        </p>
-        {status === 'playing' && direction && (
+    <>
+      <Box
+        ref={box}
+        role="group"
+        aria-label={t('Map')}
+        className="hople-map"
+        __vars={{ '--hople-visible-height': `${visibleHeight}px` }}
+      >
+        <GameMap
+          paint={paint}
+          over={over}
+          onSize={setSize}
+          home={home}
+          subject={`${from.id}-${to.id}`}
+          projection={projection}
+          zoom={ZOOM}
+          clamp={clampView}
+          // While playing, all of the page is in view: nothing to scroll to.
+          oneFinger={status === 'playing' ? 'map' : 'page'}
+          label={`${from.name} → ${to.name}`}
+        />
+        <VisuallyHidden>
           <p>
-            {to.name}: {t(direction)}
+            {t('You are in')} {here.name}
           </p>
-        )}
-        {path.map((guess, i) => (
-          <p key={i}>
-            {guess.city.name}
-            {!guess.inside && ` (${t('outside the circle')})`}
-          </p>
-        ))}
-        {showBest && (
-          <p>
-            {t('One good route:')}{' '}
-            {[from, ...showBest, to].map((c) => c.name).join(' → ')}
-          </p>
-        )}
-      </VisuallyHidden>
-    </Box>
+          {status === 'playing' && direction && (
+            <p>
+              {to.name}: {t(direction)}
+            </p>
+          )}
+          {path.map((guess, i) => (
+            <p key={i}>
+              {guess.city.name}
+              {!guess.inside && ` (${t('outside the circle')})`}
+            </p>
+          ))}
+          {showBest && (
+            <p>
+              {t('One good route:')}{' '}
+              {[from, ...showBest, to].map((c) => c.name).join(' → ')}
+            </p>
+          )}
+        </VisuallyHidden>
+      </Box>
+      {/* Below the map, so that it covers neither a line nor a button. */}
+      {status !== 'playing' && (
+        <Group gap="md" justify="center">
+          <Text size="sm" className="hople-key hople-key-you">
+            {t('Your route')}
+          </Text>
+          {showBest && (
+            <Text size="sm" className="hople-key hople-key-best">
+              {t('Shortest route')}
+            </Text>
+          )}
+        </Group>
+      )}
+    </>
   );
 }
