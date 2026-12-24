@@ -15,3 +15,6 @@ What the brief did not settle.
   every route a similar number of hops.
 - **Checkpoint 1 (Joe):** phones use our own keyboard, as Crossworld does; it
   lives in the kit. A key opens the system keyboard for other scripts.
+- **No single-country routes (Joe):** start and destination are in different
+  countries (Hong Kong counts as China), and no country holds more than half of
+  the best route's typed cities.
