@@ -27,6 +27,7 @@ import {
   distanceKm,
   inside,
   resolve,
+  triedSinceHop,
   type City,
   type CityIndex,
   type CityRow,
@@ -135,6 +136,7 @@ export function App() {
   }, [newDay, startNewDay]);
   const revealed = over && endRevealDone;
   const count = state.guesses.length;
+  const tried = triedSinceHop(state.guesses);
 
   const bestRoute = useMemo(
     () => index && bestKnownRoute(index.cities, from, to, radius),
@@ -166,6 +168,9 @@ export function App() {
     const current = marker(state.guesses);
     if (city.id === current.id) {
       return `${t('You are already in')} ${city.name}.`;
+    }
+    if (tried.has(city.id)) {
+      return `${city.name}: ${t('already tried')}.`;
     }
     const ok = inside(current, city, radius);
     const next = {
@@ -317,6 +322,7 @@ export function App() {
         <>
           <CityInput
             index={index}
+            tried={tried}
             onCity={move}
             onName={submitName}
             touch={touch}

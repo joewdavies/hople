@@ -24,6 +24,14 @@
   background: var(--mantine-color-default);
 }
 
+[role='option'][aria-disabled='true'] {
+  text-decoration: line-through;
+}
+
+.hople-strip [role='option'][aria-disabled='true'] {
+  border-style: dashed;
+}
+
 .hople-strip [role='option'][data-combobox-selected] {
   background: var(--mantine-primary-color-filled);
 }

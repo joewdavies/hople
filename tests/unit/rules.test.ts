@@ -11,6 +11,8 @@ import {
   resolve,
   shortestPath,
   suggest,
+  triedSinceHop,
+  typos,
   type City,
   type CityRow,
 } from '../../src/lib/rules';
@@ -130,4 +132,42 @@ describe('rules', () => {
     expect(routeFor('2026-12-31', routes)).toBe('c');
     expect(routeFor('2026-12-24', routes)).toBe('b');
   });
+});
+
+describe('typing mistakes', () => {
+  it.each([
+    ['lisbon', 'lisbon', 0],
+    ['lisb', 'lisbon', 0],
+    ['lisbpn', 'lisbon', 1],
+    ['lisbn', 'lisbon', 1],
+    ['lissbon', 'lisbon', 1],
+    ['libson', 'lisbon', 1],
+    ['lsibpn', 'lisbon', 2],
+    ['madrid', 'lisbon', 3],
+  ])('%s for %s is %i', (q, key, n) => expect(typos(q, key, 2)).toBe(n));
+
+  const ids = (query: string) => suggest(index, query).map((c) => c.id);
+
+  it('offers close names after the true ones, by typos then size', () => {
+    expect(ids('Midle')).toEqual([8, 2]);
+    expect(ids('Middle')).toEqual([2, 8]);
+    expect(ids('Sprinfield')).toEqual([5, 6, 4]);
+    expect(ids('pSringfield')).toEqual([5, 6, 4]);
+    expect(resolve(index, 'Midle', city(1), 600)).toBeUndefined();
+  });
+
+  it('allows one slip in a short name, two in a long one', () => {
+    expect(ids('Stxrt')).toEqual([1]);
+    expect(ids('Sxxrt')).toEqual([]);
+    expect(ids('Sprxngfxeld')).toEqual([5, 6, 4]);
+    expect(ids('Enx')).toEqual([]);
+  });
+});
+
+it('holds a miss as tried until the next hop', () => {
+  const guess = (id: number, inside: boolean) => ({ city: city(id), inside });
+  expect([...triedSinceHop([guess(3, false), guess(2, true)])]).toEqual([]);
+  expect([
+    ...triedSinceHop([guess(4, false), guess(2, true), guess(3, false)]),
+  ]).toEqual([3]);
 });

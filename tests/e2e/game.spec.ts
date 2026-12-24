@@ -74,6 +74,25 @@ test('a miss, a hop and a win on a small phone', async ({ page }) => {
   await expect(map).toContainText(`You are in ${from.name}`);
   await expect(page.locator('.mantine-Notification-root')).toHaveCount(0);
 
+  // Tried: marked, and free to pick or type again. Also after a reload.
+  await page.reload();
+  await input.fill('Farville');
+  const tried = page.getByRole('option', { name: /Farville.*already tried/ });
+  await expect(tried).toHaveAttribute('aria-disabled', 'true');
+  await tried.click({ force: true });
+  await expect(page.getByText('Farville: already tried.')).toBeVisible();
+  await send('Farville');
+  await expect(input).toHaveValue('');
+
+  // A typo is asked about, never sent.
+  await send('Hoptn 1');
+  await expect(page.getByText('Did you mean…?')).toBeVisible();
+  await expect(map).toContainText(`You are in ${from.name}`);
+  expect((await map.boundingBox())!.height).toBe(height);
+  expect(
+    await page.evaluate(() => Object.values(localStorage).join()),
+  ).not.toContain('"name":"Hopton');
+
   // The first hop by tapping its suggestion.
   await input.fill(hops[0]!);
   await page.getByRole('option', { name: /Hopton 1,/ }).click();

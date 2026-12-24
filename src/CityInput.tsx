@@ -8,17 +8,20 @@ import {
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import {
+  announce,
   OnScreenKeyboard,
   useFocusOnKey,
   useLanguage,
 } from '@joewdavies/minigame-kit';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
+import { normalize } from './lib/normalize';
 import { suggest, type City, type CityIndex } from './lib/rules';
 import './input.css';
 
 export function CityInput({
   index,
+  tried,
   onCity,
   onName,
   touch,
@@ -26,6 +29,8 @@ export function CityInput({
 }: {
   /** Null while the cities are loading: nothing can be sent yet. */
   index: CityIndex | null;
+  /** Marked in the suggestions: picking one again costs nothing. */
+  tried: ReadonlySet<City['id']>;
   /** A suggestion was picked. */
   onCity: (city: City) => string | undefined;
   /** A name was typed and sent as it is. */
@@ -45,6 +50,8 @@ export function CityInput({
   const ours = touch && !system;
   /** Shown in place of the suggestions until the next keystroke. */
   const [message, setMessage] = useState('');
+  /** The name sent is unknown: the suggestions are offered instead. */
+  const [unsure, setUnsure] = useState(false);
   const options = useMemo(
     () => (index ? suggest(index, value) : []),
     [index, value],
@@ -56,6 +63,7 @@ export function CityInput({
 
   const sent = () => {
     setValue('');
+    setUnsure(false);
     combobox.closeDropdown();
     combobox.resetSelectedOption();
   };
@@ -70,6 +78,7 @@ export function CityInput({
   const change = (next: string) => {
     setValue(next);
     setMessage('');
+    setUnsure(false);
     // New suggestions start at the best match.
     chips.current?.scrollTo(0, 0);
     combobox.openDropdown();
@@ -78,6 +87,13 @@ export function CityInput({
 
   const submit = () => {
     if (!index || !value.trim()) return;
+    // A close match is never sent for the player: they pick one, or none.
+    if (options.length && !index.byKey.has(normalize(value))) {
+      setUnsure(true);
+      combobox.openDropdown();
+      if (!touch) announce(t('Did you mean…?'));
+      return;
+    }
     say(onName(value));
     sent();
   };
@@ -108,13 +124,19 @@ export function CityInput({
       hidden={options.length === 0}
     >
       {options.map((city) => (
-        <Combobox.Option key={city.id} value={String(city.id)}>
+        <Combobox.Option
+          key={city.id}
+          value={String(city.id)}
+          // Not `disabled`: picking it says why nothing happens.
+          aria-disabled={tried.has(city.id) || undefined}
+        >
           {city.name}
           <Text span size="sm" c="dimmed">
             {index!.ambiguous.has(`${city.name}|${city.cc}`) &&
               city.region &&
               `, ${city.region}`}
             , {countries.of(city.cc) ?? city.cc}
+            {tried.has(city.id) && ` · ${t('already tried')}`}
           </Text>
         </Combobox.Option>
       ))}
@@ -176,10 +198,16 @@ export function CityInput({
         <Stack w="100%" gap={4}>
           {/* Always there, so that typing never moves the map. */}
           <div className="hople-strip">
-            {list}
-            <Text size="sm" c="red" role="status">
-              {message}
+            <Text
+              size="sm"
+              c="red"
+              role="status"
+              flex="none"
+              me={unsure ? 'xs' : 0}
+            >
+              {unsure ? t('Did you mean…?') : message}
             </Text>
+            {list}
           </div>
           <Group gap={4} wrap="nowrap">
             {field}
@@ -202,6 +230,7 @@ export function CityInput({
         <>
           {field}
           <Combobox.Dropdown hidden={options.length === 0}>
+            {unsure && <Combobox.Header>{t('Did you mean…?')}</Combobox.Header>}
             {list}
           </Combobox.Dropdown>
         </>
