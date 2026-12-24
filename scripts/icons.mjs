@@ -4,18 +4,18 @@
 // browser instead of Playwright's own)
 import { chromium } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import * as tabler from '@tabler/icons-react';
 
 const game = JSON.parse(readFileSync('game.json', 'utf8'));
-const Icon = tabler[game.icon];
-if (!Icon) throw new Error(`game.json: no Tabler icon called ${game.icon}`);
+// Hople's own glyph: the header logo is the source of every icon.
+const logo = readFileSync('public/img/icon.svg', 'utf8');
 
 const GREEN = '#006E5C'; // token-ok: the icon background shared by every game
 
 const glyph = (colour, size) =>
-  renderToStaticMarkup(createElement(Icon, { size, stroke: 2, color: colour }));
+  logo.replace(
+    'stroke="black"',
+    `stroke="${colour}" width="${size}" height="${size}"`,
+  );
 
 const page = (body, background = 'transparent') =>
   `<style>body{margin:0;width:100vw;height:100vh;display:flex;flex-direction:column;` +

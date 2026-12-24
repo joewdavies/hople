@@ -2,6 +2,5 @@
   "name": "Hople",
   "tagline": "Hop from city to city!",
   "description": "A daily geography game: get from one city to another by naming cities inside the circle.",
-  "id": "hople",
-  "icon": "IconRoute"
+  "id": "hople"
 }
