@@ -1,0 +1,15 @@
+{
+  "name": "hople-pipeline",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "cities": "node cities.ts",
+    "borders": "node borders.ts",
+    "routes": "node routes.ts",
+    "build": "node cities.ts && node borders.ts && node routes.ts"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "mapshaper": "^0.8.27"
+  }
+}

@@ -1,0 +1,113 @@
+// Writes src/data/routes.json from PAIRS and checks it, and the city data.
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { root } from './download.ts';
+
+// [from, country, to, country]. Set CANDIDATES=a:XX>b:YY;... to try others without writing.
+const PAIRS = [
+  ['Lisbon', 'PT', 'Berlin', 'DE'],
+  ['Rio de Janeiro', 'BR', 'Fortaleza', 'BR'],
+  ['Casablanca', 'MA', 'Tunis', 'TN'],
+  ['Delhi', 'IN', 'Bengaluru', 'IN'],
+  ['Beijing', 'CN', 'Hong Kong', 'HK'],
+];
+
+type Row = [number, string, string, string, number, number, number, string[]];
+const rows: Row[] = JSON.parse(readFileSync(`${root}public/data/cities.json`, 'utf8'));
+const capitals = new Set(JSON.parse(readFileSync(`${root}pipeline/cache/capitals.json`, 'utf8')));
+const known = rows.filter((r) => r[6] >= 300_000 || capitals.has(r[0]));
+
+const rad = Math.PI / 180;
+function km(a: Row, b: Row) {
+  const h =
+    Math.sin(((b[4] - a[4]) * rad) / 2) ** 2 +
+    Math.cos(a[4] * rad) * Math.cos(b[4] * rad) * Math.sin(((b[5] - a[5]) * rad) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+
+// Accents and case do not count, as the altNames keep one spelling of each.
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+// Rows are sorted by population, so the first match is the biggest.
+const find = (name: string, cc: string) => {
+  const want = fold(name);
+  const row = rows.find((r) => r[2] === cc && [r[1], ...r[7]].some((n) => fold(n) === want));
+  assert(row, `no city ${name}, ${cc}`);
+  return row;
+};
+
+/** Cities typed on the best route, the number of best routes and their choices per step. */
+function solve(from: Row, to: Row, radius: number) {
+  const inside = (a: Row, b: Row) => km(a, b) <= 1.02 * radius;
+  const cities = known.filter((c) => c[0] !== from[0] && c[0] !== to[0]);
+  // left[id] = cities still to type from there.
+  const left = new Map<number, number>();
+  let layer = cities.filter((c) => inside(c, to));
+  layer.forEach((c) => left.set(c[0], 0));
+  for (let n = 1; layer.length; n++) {
+    const next = cities.filter((c) => !left.has(c[0]) && layer.some((d) => inside(c, d)));
+    next.forEach((c) => left.set(c[0], n));
+    layer = next;
+  }
+  const first = cities.filter((c) => inside(from, c) && left.has(c[0]));
+  if (inside(from, to)) return { typed: 0, routes: 1, choices: 0, path: '' };
+  if (!first.length) return null;
+  const typed = 1 + Math.min(...first.map((c) => left.get(c[0])!));
+  // Walk every best route, step by step.
+  let at = [from];
+  let ways = new Map([[from[0], 1]]);
+  // ahead[id] = the fewest choices on the way to that city, on the best such way.
+  const ahead = new Map([[from[0], Infinity]]);
+  const path: string[] = [];
+  for (let step = 1; step <= typed; step++) {
+    const next = new Map<number, Row>();
+    const count = new Map<number, number>();
+    for (const a of at) {
+      // Well-known cities in the circle that are closer to the destination.
+      const here = cities.filter((c) => inside(a, c) && km(c, to) < km(a, to)).length;
+      const choices = Math.min(ahead.get(a[0])!, here);
+      for (const c of cities) {
+        if (!inside(a, c) || left.get(c[0]) !== typed - step) continue;
+        next.set(c[0], c);
+        count.set(c[0], (count.get(c[0]) ?? 0) + ways.get(a[0])!);
+        ahead.set(c[0], Math.max(ahead.get(c[0]) ?? 0, choices));
+      }
+    }
+    at = [...next.values()];
+    ways = count;
+    path.push(at[0][1]); // the biggest city of the step
+  }
+  const choices = Math.max(...at.map((c) => ahead.get(c[0])!));
+  const routes = [...ways.values()].reduce((a, b) => a + b, 0);
+  return { typed, routes, choices, path: path.join(', ') };
+}
+
+const city = (r: Row) => ({ id: r[0], name: r[1], cc: r[2], lat: r[4], lon: r[5] });
+const candidates = process.env.CANDIDATES?.split(';').map((p) =>
+  p.split('>').flatMap((c) => c.split(':')),
+);
+const routes = (candidates ?? PAIRS).map(([a, ac, b, bc]) => {
+  const from = find(a, ac);
+  const to = find(b, bc);
+  const at = [450, 600, 800].map((r) => solve(from, to, r));
+  const at600 = at[1];
+  const ok =
+    at.every(Boolean) && [3, 4].includes(at600!.typed) && at600!.routes > 1 && at600!.choices >= 3;
+  console.log(
+    `${ok ? 'ok ' : 'BAD'} ${a}->${b} ${Math.round(km(from, to))}km typed@450/600/800=` +
+      `${at.map((s) => s?.typed ?? '-').join('/')} routes@600=${at600?.routes} ` +
+      `choices=${at600?.choices} e.g. ${at600?.path}`,
+  );
+  if (!candidates) assert(ok, `${a}->${b} breaks the route rules`);
+  return { from: city(from), to: city(to) };
+});
+
+if (!candidates) {
+  assert.equal(routes.length, 5);
+  // Self-check: common names in other languages and old names resolve.
+  for (const [alt, cc] of [
+    ['Munich', 'DE'], ['München', 'DE'], ['Москва', 'RU'], ['NYC', 'US'],
+    ['Saigon', 'VN'], ['Bombay', 'IN'], ['Lisboa', 'PT'], ['Athens', 'EL'],
+  ])
+    find(alt, cc);
+  writeFileSync(`${root}src/data/routes.json`, `${JSON.stringify(routes, null, 2)}\n`);
+}

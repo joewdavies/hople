@@ -1,0 +1,82 @@
+[
+  {
+    "from": {
+      "id": 2267057,
+      "name": "Lisbon",
+      "cc": "PT",
+      "lat": 38.7251,
+      "lon": -9.1498
+    },
+    "to": {
+      "id": 2950159,
+      "name": "Berlin",
+      "cc": "DE",
+      "lat": 52.5244,
+      "lon": 13.4105
+    }
+  },
+  {
+    "from": {
+      "id": 3451190,
+      "name": "Rio de Janeiro",
+      "cc": "BR",
+      "lat": -22.9064,
+      "lon": -43.1822
+    },
+    "to": {
+      "id": 3399415,
+      "name": "Fortaleza",
+      "cc": "BR",
+      "lat": -3.7172,
+      "lon": -38.5431
+    }
+  },
+  {
+    "from": {
+      "id": 2553604,
+      "name": "Casablanca",
+      "cc": "MA",
+      "lat": 33.5883,
+      "lon": -7.6114
+    },
+    "to": {
+      "id": 2464470,
+      "name": "Tunis",
+      "cc": "TN",
+      "lat": 36.819,
+      "lon": 10.1658
+    }
+  },
+  {
+    "from": {
+      "id": 1273294,
+      "name": "Delhi",
+      "cc": "IN",
+      "lat": 28.6519,
+      "lon": 77.2315
+    },
+    "to": {
+      "id": 1277333,
+      "name": "Bengaluru",
+      "cc": "IN",
+      "lat": 12.9719,
+      "lon": 77.5937
+    }
+  },
+  {
+    "from": {
+      "id": 1816670,
+      "name": "Beijing",
+      "cc": "CN",
+      "lat": 39.9075,
+      "lon": 116.3972
+    },
+    "to": {
+      "id": 1819729,
+      "name": "Hong Kong",
+      "cc": "HK",
+      "lat": 22.2783,
+      "lon": 114.1747
+    }
+  }
+]
