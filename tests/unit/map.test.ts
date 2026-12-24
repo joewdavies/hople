@@ -136,21 +136,15 @@ describe('the steps', () => {
   });
 });
 
-it('places names inside the picture and apart, or leaves them out', () => {
+it('puts names above and right of their points, or leaves them out', () => {
   const names = [
-    { at: [330, 5] as Point, wide: 80, must: true },
-    { at: [100, 80] as Point, wide: 60 },
-    { at: [102, 81] as Point, wide: 60 },
+    { at: [30, 40] as Point, wide: 60 },
+    { at: [32, 41] as Point, wide: 60 },
     { at: [-40, 80] as Point, wide: 60 },
   ];
-  const spots = placeNames(
-    names,
-    names.map((n) => n.at),
-    size.width,
-    size.height,
-  );
-  expect(330 + spots[0]![0] + 80).toBeLessThanOrEqual(size.width);
-  expect(spots[0]![1]).toBeGreaterThan(0);
-  expect(spots[1]).not.toEqual(spots[2]);
-  expect(spots[3]).toBeNull();
+  const [first, crowded, outside] = placeNames(names, size.width, size.height);
+  expect(first![0]).toBeGreaterThan(0);
+  expect(first![1]).toBeLessThan(0);
+  expect(crowded).toBeNull();
+  expect(outside).toBeNull();
 });

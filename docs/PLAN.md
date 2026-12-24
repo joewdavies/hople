@@ -26,7 +26,7 @@
   fix in the next kit PR, with the place search.
 - Remove `?route` at launch.
 - Keep a finished day if the route list changes mid-day.
-- The best route now draws after a win; still to add: a way to tell the two lines apart (legend or switch). Translations.
+- Best route draws after a win, wider and under the player's line. Translations.
 - Slow connections: a new guess restarts the border download.
 - Well-known = population >= 300k; add capitals once the data marks them.
 - Landscape phones may need scrolling.

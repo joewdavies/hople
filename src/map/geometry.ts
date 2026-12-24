@@ -54,14 +54,18 @@ export function fit(
   const ys = points.map((p) => p[1]);
   const [left, right] = [Math.min(...xs), Math.max(...xs)];
   const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+  // More room above and to the right, where the names go.
+  const [above, after] = [2 * pad, 4.5 * pad];
+  const wide = Math.max(1, width - pad - after);
+  const high = Math.max(1, height - above - pad);
   const k = Math.min(
-    Math.max(1, width - 2 * pad) / Math.max(1, right - left),
-    Math.max(1, height - 2 * pad) / Math.max(1, bottom - top),
+    wide / Math.max(1, right - left),
+    high / Math.max(1, bottom - top),
   );
   return {
     k,
-    x: width / 2 - (k * (left + right)) / 2,
-    y: height / 2 - (k * (top + bottom)) / 2,
+    x: pad + wide / 2 - (k * (left + right)) / 2,
+    y: above + high / 2 - (k * (top + bottom)) / 2,
   };
 }
 

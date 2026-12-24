@@ -49,53 +49,29 @@ type Box = [left: number, top: number, right: number, bottom: number];
 const overlap = (a: Box, b: Box) =>
   a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
-/** Where each name goes, from its dot, in the view the camera is going to. */
+/** Each name sits above and to the right of its point, or is left out. */
 export function placeNames(
   names: { at: Point; wide: number; must?: boolean }[],
-  dots: Point[],
   width: number,
   height: number,
 ): (Point | null)[] {
+  const spot: Point = [6, -13];
   const taken: Box[] = [];
   return names.map(({ at: [x, y], wide, must }) => {
     // Out of the picture: its name would point at nothing.
     if (x < 0 || y < 0 || x > width || y > height) return null;
-    const spots: Point[] = [
-      [-wide / 2, -20],
-      [-wide / 2, 20],
-      [15, 0],
-      [-15 - wide, 0],
+    const box: Box = [
+      x + spot[0] - 2,
+      y + spot[1] - FONT_SIZE / 2 - 2,
+      x + spot[0] + wide + 2,
+      y + spot[1] + FONT_SIZE / 2 + 2,
     ];
-    const box = ([dx, dy]: Point): Box => [
-      x + dx - 2,
-      y + dy - FONT_SIZE / 2 - 2,
-      x + dx + wide + 2,
-      y + dy + FONT_SIZE / 2 + 2,
-    ];
-    const within = ([left, top, right, bottom]: Box) =>
-      left >= 0 && top >= 0 && right <= width && bottom <= height;
-    // Pushed in from the sides as well: a name near an edge still fits.
-    const inwards = spots.map(([dx, dy], i): Point =>
-      i < 2
-        ? [Math.min(width - wide - 4, Math.max(4, x + dx)) - x, dy]
-        : [dx, dy],
-    );
-    const free = (spot: Point) => {
-      const b = box(spot);
-      return (
-        within(b) &&
-        !taken.some((other) => overlap(b, other)) &&
-        !dots.some(
-          ([a, c]) =>
-            (a !== x || c !== y) && overlap(b, [a - 8, c - 8, a + 8, c + 8]),
-        )
-      );
-    };
-    const spot =
-      inwards.find(free) ??
-      (must ? inwards.find((s) => within(box(s))) : undefined);
-    if (!spot) return null;
-    taken.push(box(spot));
+    const room =
+      box[2] <= width &&
+      box[1] >= 0 &&
+      !taken.some((other) => overlap(box, other));
+    if (!room && !must) return null;
+    taken.push(box);
     return spot;
   });
 }
@@ -178,7 +154,7 @@ export function draw(
   }
 
   screen();
-  const route = (stops: Point[], hops: number, stroke: string) => {
+  const route = (stops: Point[], hops: number, stroke: string, wide = 3) => {
     if (stops.length < 2 || hops <= 0) return;
     context.beginPath();
     context.moveTo(...seen(stops[0]!));
@@ -190,20 +166,21 @@ export function draw(
       );
     }
     context.strokeStyle = colour('halo');
-    context.lineWidth = 6;
+    context.lineWidth = wide + 3;
     context.stroke();
     context.strokeStyle = stroke;
-    context.lineWidth = 3;
+    context.lineWidth = wide;
     context.stroke();
     stops.slice(0, Math.floor(hops + 1e-6) + 1).forEach((stop) => {
-      disc(seen(stop), 4);
+      disc(seen(stop), wide > 3 ? 6 : 4);
       context.fillStyle = colour('halo');
       context.fill();
       context.lineWidth = 2.5;
       context.stroke();
     });
   };
-  route(scene.best, scene.bestHops, colour('best'));
+  // Wide enough to show on both sides of the player's line where they agree.
+  route(scene.best, scene.bestHops, colour('best'), 11);
   if (scene.trail.length === 1) {
     disc(seen(scene.trail[0]!), 4);
     context.fillStyle = colour('you');
@@ -292,7 +269,6 @@ export function draw(
       wide: context.measureText(name).width,
       must,
     })),
-    scene.names.map(({ at }) => seen(at, target)),
     width,
     height,
   );
