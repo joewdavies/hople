@@ -96,3 +96,19 @@ test('a miss, a hop and a win on a small phone', async ({ page }) => {
     page.getByRole('button', { name: 'Share result' }).first(),
   );
 });
+
+test('giving up asks first', async ({ page }) => {
+  await page.goto('./?route=1');
+  const dialog = page.getByRole('dialog', { name: 'Give up?' });
+  await page.getByRole('button', { name: 'Give up' }).click();
+  await dialog.getByRole('button', { name: 'Keep playing' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('region', { name: 'Game result' })).toHaveCount(
+    0,
+  );
+  await page.getByRole('button', { name: 'Give up' }).click();
+  await dialog.getByRole('button', { name: 'Give up' }).click();
+  await expect(
+    page.getByRole('region', { name: 'Game result' }),
+  ).toBeAttached();
+});

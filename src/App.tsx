@@ -1,4 +1,4 @@
-import { Anchor, Button, Text } from '@mantine/core';
+import { Anchor, Button, Group, Modal, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import {
@@ -103,6 +103,7 @@ export function App() {
     getInitialValueInEffect: false,
   });
   const { index, failed, retry } = useCities();
+  const [asking, setAsking] = useState(false);
   const {
     state,
     setState,
@@ -195,6 +196,7 @@ export function App() {
   }
 
   function giveUp() {
+    setAsking(false);
     setState({ ...state, gaveUp: true });
     announce(t('Game over'));
   }
@@ -208,7 +210,8 @@ export function App() {
       flex="none"
       // With no cities there is no route to show.
       disabled={!index}
-      onClick={giveUp}
+      // It sits by the keys, so a slip must not end the round.
+      onClick={() => setAsking(true)}
     >
       {t('Give up')}
     </Button>
@@ -329,6 +332,23 @@ export function App() {
           {!touch && quit}
         </>
       )}
+
+      <Modal
+        opened={asking && !over}
+        onClose={() => setAsking(false)}
+        title={t('Give up?')}
+        centered
+      >
+        <Text size="sm">{t('This ends today’s game as a loss.')}</Text>
+        <Group grow mt="md">
+          <Button variant="default" onClick={giveUp}>
+            {t('Give up')}
+          </Button>
+          <Button data-autofocus onClick={() => setAsking(false)}>
+            {t('Keep playing')}
+          </Button>
+        </Group>
+      </Modal>
 
       <EndDialog
         gameStatus={gameStatus}

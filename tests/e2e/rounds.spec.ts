@@ -72,6 +72,10 @@ test('before the first puzzle the share shows the route number', async ({
   });
   await open(page, '?route=2');
   await page.getByRole('button', { name: 'Give up' }).click();
+  await page
+    .getByRole('dialog', { name: 'Give up?' })
+    .getByRole('button', { name: 'Give up' })
+    .click();
   const dialog = page.getByRole('dialog', { name: 'Game over' });
   await dialog.getByRole('button', { name: 'Share result' }).click();
   await expect(page.locator('body')).toHaveAttribute(
