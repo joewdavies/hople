@@ -154,7 +154,13 @@ export function draw(
   }
 
   screen();
-  const route = (stops: Point[], hops: number, stroke: string, wide = 3) => {
+  const route = (
+    stops: Point[],
+    hops: number,
+    stroke: string,
+    wide: number,
+    halo: boolean,
+  ) => {
     if (stops.length < 2 || hops <= 0) return;
     context.beginPath();
     context.moveTo(...seen(stops[0]!));
@@ -165,9 +171,12 @@ export function draw(
         ...seen(onArc(stops[leg]!, stops[leg + 1]!, i / steps - leg)),
       );
     }
-    context.strokeStyle = colour('halo');
-    context.lineWidth = wide + 3;
-    context.stroke();
+    if (halo) {
+      context.strokeStyle = colour('halo');
+      context.lineWidth = wide + 3;
+      context.stroke();
+      return;
+    }
     context.strokeStyle = stroke;
     context.lineWidth = wide;
     context.stroke();
@@ -179,14 +188,17 @@ export function draw(
       context.stroke();
     });
   };
-  // Wide enough to show on both sides of the player's line where they agree.
-  route(scene.best, scene.bestHops, colour('best'), 11);
+  // Both halos go under both lines, so that no white parts the two where they
+  // agree. The best one is wide enough to show on either side of the player's.
+  for (const halo of [true, false]) {
+    route(scene.best, scene.bestHops, colour('best'), 9, halo);
+    route(scene.trail, scene.hops, colour('you'), 3, halo);
+  }
   if (scene.trail.length === 1) {
     disc(seen(scene.trail[0]!), 4);
     context.fillStyle = colour('you');
     context.fill();
   }
-  route(scene.trail, scene.hops, colour('you'));
 
   // The destination: a target.
   for (const [r, name] of [
