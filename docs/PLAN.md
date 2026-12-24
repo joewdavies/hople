@@ -13,9 +13,10 @@
 ## State after checkpoint 1 changes
 
 - Live: https://joewdavies.github.io/hople/ (noindex). CI and deploy green.
-- Waiting for Joe: does the on-screen keyboard feel right on Android?
+- Joe is playtesting. Since: confirm on give up, fixed suggestion strip, no miss toast,
+  no single-country routes, famous-city check (see DECISIONS.md).
 - Circle = route distance / 5.15. Preview links `?route=1..6`.
-- Lisbon to Berlin is exempt from "three cities forward at every step" (only
+- Lisbon to Berlin and London to Sydney are exempt from the newer route checks (only
   Seville or Cordoba first). Decide at step 6 whether the rule holds as is.
 - City list is basic: GeoNames cities15000, no parts of cities.
 - Map is its own canvas in `src/map/`. Not tried on a real phone.
