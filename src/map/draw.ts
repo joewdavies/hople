@@ -154,45 +154,55 @@ export function draw(
   }
 
   screen();
+  const same = (a: Point) => (b: Point) => a[0] === b[0] && a[1] === b[1];
+  // The best route is wider where the player went the same way, so that it
+  // shows on either side of their line; elsewhere it is an ordinary line.
+  const walked = (a: Point, b?: Point) =>
+    scene.trail.some((from, i) => {
+      if (!b) return same(from)(a);
+      const to = scene.trail[i + 1];
+      return (
+        !!to &&
+        ((same(from)(a) && same(to)(b)) || (same(from)(b) && same(to)(a)))
+      );
+    });
   const route = (
     stops: Point[],
     hops: number,
     stroke: string,
-    wide: number,
     halo: boolean,
+    shared: (a: Point, b?: Point) => boolean,
   ) => {
     if (stops.length < 2 || hops <= 0) return;
-    context.beginPath();
-    context.moveTo(...seen(stops[0]!));
     const steps = 20;
-    for (let i = 1; i <= Math.min(hops, stops.length - 1) * steps + 1e-6; i++) {
-      const leg = Math.ceil(i / steps) - 1;
-      context.lineTo(
-        ...seen(onArc(stops[leg]!, stops[leg + 1]!, i / steps - leg)),
-      );
-    }
-    if (halo) {
-      context.strokeStyle = colour('halo');
-      context.lineWidth = wide + 3;
+    const drawn = Math.min(hops, stops.length - 1);
+    for (let leg = 0; leg < drawn; leg++) {
+      const [a, b] = [stops[leg]!, stops[leg + 1]!];
+      const wide = shared(a, b) ? 9 : 3;
+      context.beginPath();
+      context.moveTo(...seen(a));
+      const to = Math.min(1, drawn - leg) * steps;
+      for (let i = 1; i <= to + 1e-6; i++)
+        context.lineTo(...seen(onArc(a, b, i / steps)));
+      context.strokeStyle = halo ? colour('halo') : stroke;
+      context.lineWidth = halo ? wide + 3 : wide;
       context.stroke();
-      return;
     }
-    context.strokeStyle = stroke;
-    context.lineWidth = wide;
-    context.stroke();
+    if (halo) return;
     stops.slice(0, Math.floor(hops + 1e-6) + 1).forEach((stop) => {
-      disc(seen(stop), wide > 3 ? 6 : 4);
+      disc(seen(stop), shared(stop) ? 6 : 4);
       context.fillStyle = colour('halo');
       context.fill();
+      context.strokeStyle = stroke;
       context.lineWidth = 2.5;
       context.stroke();
     });
   };
   // Both halos go under both lines, so that no white parts the two where they
-  // agree. The best one is wide enough to show on either side of the player's.
+  // agree.
   for (const halo of [true, false]) {
-    route(scene.best, scene.bestHops, colour('best'), 9, halo);
-    route(scene.trail, scene.hops, colour('you'), 3, halo);
+    route(scene.best, scene.bestHops, colour('best'), halo, walked);
+    route(scene.trail, scene.hops, colour('you'), halo, () => false);
   }
   if (scene.trail.length === 1) {
     disc(seen(scene.trail[0]!), 4);
@@ -285,7 +295,6 @@ export function draw(
     height,
   );
   /** A stop is named once the line has reached it. */
-  const same = (a: Point) => (b: Point) => a[0] === b[0] && a[1] === b[1];
   const reached = [
     scene.goal,
     ...scene.trail.slice(0, Math.floor(scene.hops + 1e-6) + 1),
