@@ -65,9 +65,14 @@ test('a miss, a hop and a win on a small phone', async ({ page }) => {
   await expect(page.getByText('No city found called')).toBeVisible();
   await expect(map).not.toContainText('Nowhere');
 
+  const height = (await map.boundingBox())!.height;
+  await input.fill(hops[0]!);
+  await expect(page.getByRole('option').first()).toBeVisible();
+  expect((await map.boundingBox())!.height).toBe(height);
   await send('Farville');
   await expect(map).toContainText('Farville (outside the circle)');
   await expect(map).toContainText(`You are in ${from.name}`);
+  await expect(page.locator('.mantine-Notification-root')).toHaveCount(0);
 
   // The first hop by tapping its suggestion.
   await input.fill(hops[0]!);

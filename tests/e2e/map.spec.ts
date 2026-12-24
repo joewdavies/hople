@@ -69,6 +69,7 @@ for (const height of [640, 560])
     const first = page.getByRole('option', { name: /^Seville, Spain/ });
     await expect(first).toBeVisible();
     await expectWithoutScrolling(page, map, first, input, keyboard);
+    const mapHeight = (await map.boundingBox())!.height;
     // Nothing covers the input or the map.
     const list = page.getByRole('listbox');
     const bottom = async (of: typeof map) => {
@@ -82,17 +83,15 @@ for (const height of [640, 560])
       (await input.boundingBox())!.y,
     );
     await first.tap();
+    await expect(input).toBeFocused();
+    expect((await map.boundingBox())!.height).toBe(mapHeight);
     await expect(map).toContainText('You are in Seville');
 
     await type('XQ');
     await press('Enter');
-    const toast = page.getByRole('alert').filter({ hasText: 'No city found' });
-    await expect(toast).toBeVisible();
-    await expect
-      .poll(
-        async () => (await keyboard.boundingBox())!.y - (await bottom(toast)),
-      )
-      .toBeGreaterThanOrEqual(0);
+    const message = page.getByRole('status').filter({ hasText: 'No city' });
+    await expect(message).toBeVisible();
+    await expect(page.locator('.mantine-Notification-root')).toHaveCount(0);
 
     // Enter sends the typed name, with no accents needed.
     await type('MALAGA');

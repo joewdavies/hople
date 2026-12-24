@@ -1,12 +1,42 @@
-/* Three suggestions, less the stack's gap. */
-.hople-suggestions {
-  height: 114px;
+/* A phone's suggestions and messages: one row, always as high. */
+.hople-strip {
+  display: flex;
+  align-items: center;
+  height: 44px;
 }
 
-/* Our keyboard is part of the page: toasts go above it and the input. */
+.hople-strip [role='listbox'] {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hople-strip [role='listbox'][hidden] {
+  display: none;
+}
+
+.hople-strip [role='option'] {
+  flex: none;
+  white-space: nowrap;
+  border: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-default);
+}
+
+.hople-strip [role='option'][data-combobox-selected] {
+  background: var(--mantine-primary-color-filled);
+}
+
+.hople-strip [role='option'][data-combobox-selected],
+.hople-strip [role='option'][data-combobox-selected] span {
+  color: var(--mantine-primary-color-contrast);
+}
+
+/* Our keyboard is part of the page: any toast goes above it and the input. */
 :root:has(.mgk-keyboard)
   .mantine-Notifications-root[data-position='bottom-center'] {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 238px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 286px);
 }
 
 /* The kit centres it with auto margins, which shrink it in a column. */

@@ -14,15 +14,12 @@
   height: 100%;
 }
 
-/* With our keyboard (and its suggestions) below. */
-body:has(.mgk-keyboard) .hople-map {
-  height: clamp(
-    100px,
-    calc(var(--hople-visible-height) - 330px - var(--hople-suggestions, 0px)),
-    480px
-  );
+/* With a phone's strip of suggestions below. */
+body:has(.hople-strip) .hople-map {
+  height: clamp(160px, calc(var(--hople-visible-height) - 268px), 480px);
 }
 
-body:has(.hople-suggestions) .hople-map {
-  --hople-suggestions: 118px;
+/* With our keyboard below too. */
+body:has(.mgk-keyboard) .hople-map {
+  height: clamp(100px, calc(var(--hople-visible-height) - 378px), 480px);
 }

@@ -1,6 +1,5 @@
 import { Anchor, Button, Group, Modal, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { notifications } from '@mantine/notifications';
 import {
   AnswerCard,
   announce,
@@ -94,9 +93,6 @@ function useCities() {
   return { index, failed, retry: () => setAttempt((n) => n + 1) };
 }
 
-const toast = (message: string) =>
-  notifications.show({ color: 'red', message });
-
 export function App() {
   const { t } = useLanguage();
   const touch = !!useMediaQuery('(pointer: coarse)', false, {
@@ -165,11 +161,11 @@ export function App() {
     <ResultShare history={history} lines={lines} firstLine={firstLine} />
   );
 
+  /** Returns what to tell the player when nothing was guessed. */
   function move(city: City) {
     const current = marker(state.guesses);
     if (city.id === current.id) {
-      toast(`${t('You are already in')} ${city.name}.`);
-      return;
+      return `${t('You are already in')} ${city.name}.`;
     }
     const ok = inside(current, city, radius);
     const next = {
@@ -178,9 +174,7 @@ export function App() {
     };
     setState(next);
     if (!ok) {
-      const message = `${city.name} ${t('is outside the circle.')}`;
-      toast(message);
-      announce(message);
+      announce(`${city.name} ${t('is outside the circle.')}`);
     } else if (status(next) === 'won') {
       announce(`${city.name}. ${to.name}. ${t('You won!')}`);
       if (beats(next.guesses.length)) announce(t('You beat the best route!'));
@@ -191,8 +185,8 @@ export function App() {
 
   function submitName(name: string) {
     const city = resolve(index!, name, marker(state.guesses), radius);
-    if (city) move(city);
-    else toast(`${t('No city found called')} “${name.trim()}”.`);
+    if (city) return move(city);
+    return `${t('No city found called')} “${name.trim()}”.`;
   }
 
   function giveUp() {
