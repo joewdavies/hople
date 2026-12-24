@@ -3,34 +3,37 @@
 ## Steps
 
 1. [x] Plan.
-2. [ ] Playable version, then **checkpoint 1** (fun? circle 450/600/800?).
+2. [x] Playable version, deployed. **Checkpoint 1: waiting for Joe** (fun? circle 450/600/800?).
 3. [ ] City list to full standard, with proofs. Kit work alongside.
 4. [ ] Finished game: search, animation, results, stats, share, help, 4 languages, a11y.
 5. [ ] 12 sample routes on a contact sheet: **checkpoint 2**.
 6. [ ] All routes, fresh Opus review: **checkpoint 3** (launch day).
 7. [ ] Launch: `firstPuzzle`, `games.json`, kit `src/games/list.ts`.
 
-## Step 2 tasks
+## State after step 2
 
-- [ ] A (Sonnet): scaffold from kit template at v0.10.3, CI, Pages, noindex, rules
-      logic + tests, basic city input, `?r=450|600|800`.
-- [ ] B (Sonnet): `pipeline/` basic city list (GeoNames cities15000), borders, 5 routes.
-- [ ] C (Opus): map and hop, miss, win animation.
-- [ ] Lead: review, ponytail-review, 360x640 check, deploy, phone link.
+- Live: https://joewdavies.github.io/hople/ (noindex). CI and deploy green.
+- Preview links: `?route=1..5&r=450|600|800` (own saved round each).
+- Best typed counts per route at 450/600/800: 6/4/3, 6/4/3, 4/3/2, 4/3/2, 4/3/2.
+- City list is basic: GeoNames cities15000, no parts of cities (no Brooklyn).
+- Map is its own canvas in `src/map/`, not `GameMap`: no kit change needed for it.
+- Map speed under 4x CPU slowdown: hop 19 ms a frame, far miss 40 ms. Not tried on a real phone.
 
-## Data contract (step 2)
+## To do later
 
-- `public/data/cities.json`: `[id, name, countryCode, region, lat, lon, population, altNames[]][]`
-- `public/data/borders.json`: TopoJSON, Natural Earth German view, object `countries`.
-- `src/data/routes.json`: `{ from: City, to: City }[]`, City = `{id,name,cc,lat,lon}`.
-
-## Kit (checked, newest tag v0.10.3; template still pins v0.8.0)
-
-- Use as is: `useDailyRound`, `EndDialog`, `AnswerCard`, `ResultShare`
-  (`lines`, `firstLine`), `StatsModal` (`scoreChart`), `MoreDailyGames`, `announce`.
-- Likely kit PR (step 3/4): generic place search; `GameMap` without controls
-  (only if C's map builds on `GameMap`).
+- Remove `?route` and `?r` at launch (`shortcut:` comments).
+- Keep a finished day if the route list changes mid-day.
+- "Show best route" switch on the result after a win.
+- Translations; kit PR for place search.
+- Slow connections: a new guess restarts the border download.
+- Well-known = population >= 300k in the game; add capitals once the data marks them.
+- Route 3 (Casablanca to Tunis) crosses the closed Morocco-Algeria border.
 
 ## Next step
 
-Start tasks A and B.
+After Joe's answer: set the circle size, then start step 3 in a new session.
+
+## Kit (newest tag v0.10.3, pinned)
+
+`useDailyRound`, `EndDialog`, `AnswerCard`, `ResultShare`, `StatsModal`
+(`scoreChart`), `MoreDailyGames`, `announce` are used as is.
