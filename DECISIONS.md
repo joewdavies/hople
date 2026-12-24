@@ -21,3 +21,5 @@ What the brief did not settle.
 - **Easy enough:** every route but Lisbon to Berlin and London to Sydney can be
   done with only famous cities (a hand list in `pipeline/routes.ts`), in at most
   six, and at most one more than the best.
+- **Map controls (Joe):** the same as the other games' maps (`GameMap`); the map
+  still frames itself on every hop.

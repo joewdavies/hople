@@ -16,7 +16,8 @@ State, decisions and next step: `docs/PLAN.md`. Also `DECISIONS.md`.
 - No guess limit. A quiet "Give up" shows a good route: a loss.
 - Score = valid cities typed, beside the best known score.
 - Map: country borders; the only names are start, destination and typed cities.
-  No pan or zoom. Phones first (360x640 with keyboard open).
+  The map frames itself; it also has the kit's map controls (Joe). Phones first
+  (360x640 with keyboard open).
 - A city that looks on the line is inside. Picture and rule use the same
   great-circle distance.
 
