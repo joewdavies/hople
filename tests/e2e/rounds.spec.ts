@@ -11,7 +11,10 @@ async function open(page: Page, query = '') {
     map,
     input,
     say: async (name: string) => {
-      await expect(input).toHaveAttribute('placeholder', 'Type a city');
+      await expect(input).toHaveAttribute(
+        'placeholder',
+        'Type any city or town',
+      );
       await input.fill(name);
       await input.press('Enter');
       // Typing on before the name's file is in would drop it.

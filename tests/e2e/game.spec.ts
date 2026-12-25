@@ -71,7 +71,7 @@ test('a miss, a hop and a win on a small phone', async ({ page }) => {
   await mockCities(page, cities);
   await page.goto('./');
   const input = page.getByRole('combobox', { name: 'City' });
-  await expect(input).toHaveAttribute('placeholder', 'Type a city');
+  await expect(input).toHaveAttribute('placeholder', 'Type any city or town');
   await expectWithoutScrolling(page, input);
   await axe(page);
   const map = page.getByRole('group', { name: 'Map' });
@@ -167,7 +167,7 @@ async function openWithShard(page: Page) {
   await mockCities(page, [row(999, 'Farville', [0, 0])], { quo: [town] });
   await page.goto('./');
   const input = page.getByRole('combobox', { name: 'City' });
-  await expect(input).toHaveAttribute('placeholder', 'Type a city');
+  await expect(input).toHaveAttribute('placeholder', 'Type any city or town');
   return { input, map: page.getByRole('group', { name: 'Map' }) };
 }
 

@@ -12,7 +12,10 @@ test('switching language, kept after a reload, and the legend', async ({
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   const input = page.getByRole('combobox', { name: 'Stadt' });
-  await expect(input).toHaveAttribute('placeholder', 'Stadt eingeben');
+  await expect(input).toHaveAttribute(
+    'placeholder',
+    'Beliebige Stadt eingeben',
+  );
 
   await input.fill('Seville');
   await input.press('Enter');

@@ -37,6 +37,7 @@ export function CityInput({
   onCity,
   onName,
   touch,
+  first,
   children,
 }: {
   /** Null while the cities are loading: nothing can be sent yet. */
@@ -49,6 +50,8 @@ export function CityInput({
   onName: (name: string) => string | undefined;
   /** A phone: our own keyboard, with `children` beside the input. */
   touch: boolean;
+  /** Nothing guessed yet: a phone says what may be typed. */
+  first: boolean;
   children?: ReactNode;
 }) {
   const { t, language } = useLanguage();
@@ -255,7 +258,7 @@ export function CityInput({
         role="combobox"
         aria-autocomplete="list"
         aria-label={t('City')}
-        placeholder={t(cities ? 'Type a city' : 'Loading cities…')}
+        placeholder={t(cities ? 'Type any city or town' : 'Loading cities…')}
         value={value}
         inputMode={touch ? (system ? 'text' : 'none') : undefined}
         autoComplete="off"
@@ -299,6 +302,11 @@ export function CityInput({
         <Stack w="100%" gap={4}>
           {/* Always there, so that typing never moves the map. */}
           <div className="hople-strip">
+            {first && !value && !note && !message && (
+              <Text size="sm" c="dimmed" lh={1.3} w="100%" ta="center">
+                {t('Any city in the circle works, not just capitals.')}
+              </Text>
+            )}
             <Text
               size="sm"
               c="red"

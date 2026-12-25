@@ -11,10 +11,10 @@ const rows: Row[] = [
     'Hople ist ein kostenloses tägliches Geografiespiel. Hüpfe von Stadt zu Stadt, um vom Start zum Ziel zu kommen.',
   ],
   [
-    'Name a city inside the circle to hop there, and the circle moves with you. When the destination is inside the circle, you win. There is no limit on guesses, but fewer is better.',
-    'Nombra una ciudad dentro del círculo para saltar allí, y el círculo se mueve contigo. Cuando el destino está dentro del círculo, ganas. No hay límite de intentos, pero cuantos menos, mejor.',
-    'Nommez une ville dans le cercle pour y sauter, et le cercle vous suit. Quand la destination est dans le cercle, vous gagnez. Le nombre d’essais est illimité, mais moins il y en a, mieux c’est.',
-    'Nenne eine Stadt im Kreis, um dorthin zu springen, und der Kreis wandert mit. Liegt das Ziel im Kreis, gewinnst du. Die Zahl der Versuche ist unbegrenzt, aber je weniger, desto besser.',
+    'Name any city or town inside the circle to hop there, and the circle moves with you. When the destination is inside the circle, you win. There is no limit on guesses, but fewer is better.',
+    'Nombra cualquier ciudad o pueblo dentro del círculo para saltar allí, y el círculo se mueve contigo. Cuando el destino está dentro del círculo, ganas. No hay límite de intentos, pero cuantos menos, mejor.',
+    'Nommez n’importe quelle ville dans le cercle pour y sauter, et le cercle vous suit. Quand la destination est dans le cercle, vous gagnez. Le nombre d’essais est illimité, mais moins il y en a, mieux c’est.',
+    'Nenne eine beliebige Stadt im Kreis, um dorthin zu springen, und der Kreis wandert mit. Liegt das Ziel im Kreis, gewinnst du. Die Zahl der Versuche ist unbegrenzt, aber je weniger, desto besser.',
   ],
   [
     'Everyone gets the same route, and a new one arrives at midnight.',
@@ -35,10 +35,10 @@ const rows: Row[] = [
     'Reise von {from} nach {to}.',
   ],
   [
-    'Get from {from} to {to}. Name a city inside the circle.',
-    'Ve de {from} a {to}. Nombra una ciudad dentro del círculo.',
-    'Allez de {from} à {to}. Nommez une ville dans le cercle.',
-    'Reise von {from} nach {to}. Nenne eine Stadt im Kreis.',
+    'Get from {from} to {to}. Name any city inside the circle, big or small.',
+    'Ve de {from} a {to}. Nombra cualquier ciudad dentro del círculo, grande o pequeña.',
+    'Allez de {from} à {to}. Nommez n’importe quelle ville dans le cercle, grande ou petite.',
+    'Reise von {from} nach {to}. Nenne eine beliebige Stadt im Kreis, ob groß oder klein.',
   ],
   [
     'Get from the start to the destination.',
@@ -47,10 +47,10 @@ const rows: Row[] = [
     'Komm vom Start zum Ziel.',
   ],
   [
-    'Type a city inside the circle: you hop there and the circle moves with you.',
-    'Escribe una ciudad dentro del círculo: saltas allí y el círculo se mueve contigo.',
-    'Saisissez une ville dans le cercle : vous y sautez et le cercle vous suit.',
-    'Gib eine Stadt im Kreis ein: Du springst dorthin und der Kreis wandert mit.',
+    'Type any city or town inside the circle, not just capitals: you hop there and the circle moves with you.',
+    'Escribe cualquier ciudad o pueblo dentro del círculo, no solo capitales: saltas allí y el círculo se mueve contigo.',
+    'Saisissez n’importe quelle ville dans le cercle, pas seulement les capitales : vous y sautez et le cercle vous suit.',
+    'Gib eine beliebige Stadt im Kreis ein, nicht nur Hauptstädte: Du springst dorthin und der Kreis wandert mit.',
   ],
   [
     'When the destination is inside the circle, you hop there and win.',
@@ -143,10 +143,16 @@ const rows: Row[] = [
   ['Map', 'Mapa', 'Carte', 'Karte'],
   ['City', 'Ciudad', 'Ville', 'Stadt'],
   [
-    'Type a city',
-    'Escribe una ciudad',
-    'Saisissez une ville',
-    'Stadt eingeben',
+    'Any city in the circle works, not just capitals.',
+    'Vale cualquier ciudad del círculo, no solo las capitales.',
+    'Toutes les villes du cercle comptent, pas seulement les capitales.',
+    'Jede Stadt im Kreis zählt, nicht nur Hauptstädte.',
+  ],
+  [
+    'Type any city or town',
+    'Cualquier ciudad o pueblo',
+    'N’importe quelle ville',
+    'Beliebige Stadt eingeben',
   ],
   [
     'Loading cities…',

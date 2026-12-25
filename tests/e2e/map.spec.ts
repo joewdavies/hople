@@ -7,7 +7,7 @@ async function open(page: Page) {
   await page.route('**/games.json', (r) => r.fulfill({ json: { games: [] } }));
   await page.goto('./');
   const input = page.getByRole('combobox', { name: 'City' });
-  await expect(input).toHaveAttribute('placeholder', 'Type a city');
+  await expect(input).toHaveAttribute('placeholder', 'Type any city or town');
   const map = page.getByRole('group', { name: 'Map' });
   return {
     map,
@@ -57,6 +57,8 @@ for (const height of [640, 560])
   test(`a hop with only our keyboard, 360x${height}`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height });
     const { map, input } = await open(page);
+    const strip = page.locator('.hople-strip');
+    await expect(strip).toContainText('not just capitals');
     const keyboard = page.getByRole('group', { name: 'Keyboard' });
     const press = (name: string) =>
       keyboard.getByRole('button', { name, exact: true }).tap();
@@ -89,6 +91,7 @@ for (const height of [640, 560])
     await expect(input).toBeFocused();
     expect((await map.boundingBox())!.height).toBe(mapHeight);
     await expect(map).toContainText('You are in Seville');
+    await expect(strip).toHaveText('');
 
     await type('XQ');
     await press('Enter');

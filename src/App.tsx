@@ -226,7 +226,7 @@ export function App() {
                   intro={[
                     t('Get from the start to the destination.'),
                     t(
-                      'Type a city inside the circle: you hop there and the circle moves with you.',
+                      'Type any city or town inside the circle, not just capitals: you hop there and the circle moves with you.',
                     ),
                     t(
                       'When the destination is inside the circle, you hop there and win.',
@@ -285,7 +285,7 @@ export function App() {
       prompt={t(
         touch
           ? 'Get from {from} to {to}.'
-          : 'Get from {from} to {to}. Name a city inside the circle.',
+          : 'Get from {from} to {to}. Name any city inside the circle, big or small.',
       )
         .replace('{from}', from.name)
         .replace('{to}', to.name)}
@@ -295,7 +295,7 @@ export function App() {
           'Hople is a free daily geography game. Hop from city to city to get from the start to the destination.',
         ),
         t(
-          'Name a city inside the circle to hop there, and the circle moves with you. When the destination is inside the circle, you win. There is no limit on guesses, but fewer is better.',
+          'Name any city or town inside the circle to hop there, and the circle moves with you. When the destination is inside the circle, you win. There is no limit on guesses, but fewer is better.',
         ),
         t('Everyone gets the same route, and a new one arrives at midnight.'),
       ]}
@@ -347,6 +347,7 @@ export function App() {
             onCity={move}
             onName={submitName}
             touch={touch}
+            first={state.guesses.length === 0}
           >
             {quit}
           </CityInput>
