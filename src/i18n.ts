@@ -17,6 +17,12 @@ const rows: Row[] = [
     'Nenne eine beliebige Stadt im Kreis, um dorthin zu springen, und der Kreis wandert mit. Liegt das Ziel im Kreis, gewinnst du. Die Zahl der Versuche ist unbegrenzt, aber je weniger, desto besser.',
   ],
   [
+    'The map is always centred on the city you are in. That keeps the circle truly round, and a straight line from you to the destination is the shortest way. Faraway places can look stretched, but they take their usual shape as you get closer.',
+    'El mapa siempre está centrado en la ciudad donde estás. Así el círculo es realmente redondo, y una línea recta desde ti hasta el destino es el camino más corto. Los lugares lejanos pueden verse deformados, pero recuperan su forma habitual a medida que te acercas.',
+    'La carte est toujours centrée sur la ville où vous êtes. Le cercle reste ainsi parfaitement rond, et une ligne droite de vous à la destination est le chemin le plus court. Les lieux lointains peuvent paraître étirés, mais ils reprennent leur forme habituelle à mesure que vous approchez.',
+    'Die Karte ist immer auf die Stadt zentriert, in der du gerade bist. So bleibt der Kreis wirklich rund, und eine gerade Linie von dir zum Ziel ist der kürzeste Weg. Weit entfernte Orte können verzerrt aussehen, nehmen aber ihre gewohnte Form an, wenn du näher kommst.',
+  ],
+  [
     'Everyone gets the same route, and a new one arrives at midnight.',
     'Todos reciben la misma ruta, y a medianoche llega una nueva.',
     'Tout le monde reçoit le même itinéraire, et un nouveau arrive à minuit.',

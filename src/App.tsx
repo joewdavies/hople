@@ -322,6 +322,9 @@ export function App() {
         t(
           'Name any city or town inside the circle to hop there, and the circle moves with you. When the destination is inside the circle, you win. There is no limit on guesses, but fewer is better.',
         ),
+        t(
+          'The map is always centred on the city you are in. That keeps the circle truly round, and a straight line from you to the destination is the shortest way. Faraway places can look stretched, but they take their usual shape as you get closer.',
+        ),
         t('Everyone gets the same route, and a new one arrives at midnight.'),
       ]}
     >
