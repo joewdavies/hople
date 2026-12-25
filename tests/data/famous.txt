@@ -1,0 +1,205 @@
+Lisbon:PT
+Porto:PT
+Madrid:ES
+Barcelona:ES
+Seville:ES
+Valencia:ES
+Paris:FR
+Marseille:FR
+Lyon:FR
+London:GB
+Manchester:GB
+Dublin:IE
+Brussels:BE
+Amsterdam:NL
+Berlin:DE
+Hamburg:DE
+Munich:DE
+Frankfurt am Main:DE
+Zurich:CH
+Vienna:AT
+Prague:CZ
+Warsaw:PL
+Budapest:HU
+Rome:IT
+Milan:IT
+Venice:IT
+Naples:IT
+Florence:IT
+Palermo:IT
+Athens:EL
+Belgrade:RS
+Sofia:BG
+Bucharest:RO
+Copenhagen:DK
+Stockholm:SE
+Oslo:NO
+Helsinki:FI
+Moscow:RU
+Istanbul:TR
+Ankara:TR
+Casablanca:MA
+Marrakesh:MA
+Rabat:MA
+Algiers:DZ
+Tunis:TN
+Tripoli:LY
+Cairo:EG
+Alexandria:EG
+Dakar:SN
+Lagos:NG
+Accra:GH
+Addis Ababa:ET
+Nairobi:KE
+Mombasa:KE
+Kampala:UG
+Kigali:RW
+Dar es Salaam:TZ
+Lusaka:ZM
+Harare:ZW
+Luanda:AO
+Kinshasa:CD
+Johannesburg:ZA
+Pretoria:ZA
+Durban:ZA
+Cape Town:ZA
+Windhoek:NA
+Gaborone:BW
+Maputo:MZ
+Dubai City:AE
+Abu Dhabi:AE
+Doha:QA
+Riyadh:SA
+Jeddah:SA
+Mecca:SA
+Muscat:OM
+Amman:JO
+Jerusalem:IL
+Baghdad:IQ
+Tehran:IR
+Tbilisi:GE
+Baku:AZ
+Tashkent:UZ
+Samarkand:UZ
+Almaty:KZ
+Kabul:AF
+Karachi:PK
+Lahore:PK
+Islamabad:PK
+Delhi:IN
+Mumbai:IN
+Kolkata:IN
+Bengaluru:IN
+Chennai:IN
+Hyderabad:IN
+Kathmandu:NP
+Dhaka:BD
+Colombo:LK
+Bangkok:TH
+Chiang Mai:TH
+Yangon:MM
+Mandalay:MM
+Vientiane:LA
+Phnom Penh:KH
+Hanoi:VN
+Ho Chi Minh City:VN
+Da Nang:VN
+Kuala Lumpur:MY
+Singapore:SG
+Jakarta:ID
+Surabaya:ID
+Manila:PH
+Beijing:CN
+Shanghai:CN
+Guangzhou:CN
+Shenzhen:CN
+Chengdu:CN
+Chongqing:CN
+Wuhan:CN
+Xi'an:CN
+Nanjing:CN
+Hong Kong:HK
+Taipei:TW
+Seoul:KR
+Busan:KR
+Pyongyang:KP
+Tokyo:JP
+Osaka:JP
+Kyoto:JP
+Hiroshima:JP
+Fukuoka:JP
+Nagoya:JP
+Sapporo:JP
+Sydney:AU
+Melbourne:AU
+Brisbane:AU
+Perth:AU
+Adelaide:AU
+Auckland:NZ
+New York:US
+Washington D.C.:US
+Boston:US
+Philadelphia:US
+Chicago:US
+Detroit:US
+Atlanta:US
+Miami:US
+New Orleans:US
+Houston:US
+Dallas:US
+Austin:US
+San Antonio:US
+Denver:US
+Phoenix:US
+Las Vegas:US
+Los Angeles:US
+San Diego:US
+San Francisco:US
+Portland:US
+Seattle:US
+Toronto:CA
+Montreal:CA
+Ottawa:CA
+Vancouver:CA
+Calgary:CA
+Mexico City:MX
+Guadalajara:MX
+Monterrey:MX
+Cancún:MX
+Havana:CU
+Guatemala City:GT
+San Salvador:SV
+Tegucigalpa:HN
+Managua:NI
+San José:CR
+Panama City:PA
+Bogotá:CO
+Medellín:CO
+Cali:CO
+Cartagena:CO
+Caracas:VE
+Quito:EC
+Guayaquil:EC
+Lima:PE
+Cusco:PE
+Arequipa:PE
+La Paz:BO
+Santa Cruz de la Sierra:BO
+Santiago:CL
+Antofagasta:CL
+Buenos Aires:AR
+Córdoba:AR
+Mendoza:AR
+Rosario:AR
+Montevideo:UY
+Asunción:PY
+São Paulo:BR
+Rio de Janeiro:BR
+Brasília:BR
+Salvador:BR
+Recife:BR
+Fortaleza:BR
+Manaus:BR
+Belo Horizonte:BR
+Porto Alegre:BR
+Curitiba:BR

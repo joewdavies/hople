@@ -6,7 +6,7 @@
 2. [x] Playable version, deployed. Checkpoint 1: fun; own keyboard and scaled circle added.
 3. [x] City list to full standard, with proofs (`pipeline/report.md`).
 4. [ ] Finished game: search, animation, results, stats, share, help, 4 languages, a11y.
-5. [ ] 12 sample routes on a contact sheet: **checkpoint 2**.
+5. [x] 12 sample routes on a contact sheet. **Checkpoint 2**: waiting for Joe.
 6. [ ] All routes, fresh Opus review: **checkpoint 3** (launch day).
 7. [ ] Launch: `firstPuzzle`, `games.json`, kit `src/games/list.ts`.
 
@@ -43,7 +43,17 @@
 
 ## Next step
 
-Step 4: the finished game.
+Joe's answer on the 12 samples (`cd pipeline && npm run sheet` draws them into
+`cache/sheet-*.png`). Then step 6:
+
+- `schedule(candidates().good, days)` in `pipeline/generate.ts` makes the full set:
+  725 days are possible at a 60-day gap. What limits it is choice: two thirds of
+  the pairs have a step with fewer than three ways on. Asking for three cities on
+  the best route at every step instead of two leaves only 60 days.
+- Every route needs 5 or 6 cities (the circle is distance / 5.15).
+- `src/data/routes.json` is still the old six. The game measures its shortest route
+  by population (300,000 or more); give it the fame list, or some figures are one off.
+- The fame list calls Dubai "Dubai City", as the city list does.
 
 ## Kit (v0.12.1 pinned)
 

@@ -1,5 +1,5 @@
 import { geoDistance } from 'd3-geo';
-import { normalize } from './normalize';
+import { normalize } from './normalize.ts';
 
 export type City = {
   id: string | number;

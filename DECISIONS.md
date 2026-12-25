@@ -18,7 +18,7 @@ What the brief did not settle.
   countries (Hong Kong counts as China), and no country holds more than half of
   the best route's typed cities.
 - **Easy enough:** every route but Lisbon to Berlin and London to Sydney can be
-  done with only famous cities (a hand list in `pipeline/routes.ts`), in at most
+  done with only famous cities (`pipeline/fame.json`), in at most
   six, and at most one more than the best.
 - **Map controls (Joe):** the same as the other games' maps (`GameMap`); the map
   still frames itself on every guess. One finger moves it while playing, as all
@@ -32,3 +32,11 @@ What the brief did not settle.
 - **Not cities:** metropolitan areas and regions that Wikidata calls settlements.
 
 - Help teaches with a practice round (Madrid → Rome) on the real map, not a list of rules (Joe found it tedious).
+- **Fame:** Wikipedia page views in en/es/fr/de with equal say, number of languages
+  and population (`pipeline/fame.ts`). The best known are taken per continent, as
+  these Wikipedias lean towards Europe. The old hand list is now the test's yardstick.
+- **Route rules** (`pipeline/generate.ts`, a test each): besides the brief's, no step
+  of the best route hangs on a single city, 60 days before a city is an end again,
+  and at most 30% of starts and destinations in one continent.
+- **War zones:** whole countries, from Wikipedia's list of conflicts (2026-12-25),
+  including Russia, Israel, Iran, Pakistan and Venezuela. Check again at step 6.

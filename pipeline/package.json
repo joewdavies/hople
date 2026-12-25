@@ -5,7 +5,9 @@
   "scripts": {
     "cities": "node --max-old-space-size=8192 cities.ts",
     "borders": "node borders.ts",
+    "fame": "node fame.ts",
     "routes": "node routes.ts",
+    "sheet": "node sheet.ts",
     "build": "node --max-old-space-size=8192 cities.ts && node borders.ts && node routes.ts"
   },
   "dependencies": {
