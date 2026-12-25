@@ -121,6 +121,24 @@ const rows: Row[] = [
     'Un des trajets les plus courts',
     'Eine der kürzesten Routen',
   ],
+  [
+    'Where you’ve hopped',
+    'Por dónde has saltado',
+    'Où vous avez sauté',
+    'Wo du schon warst',
+  ],
+  [
+    'Countries and territories:',
+    'Países y territorios:',
+    'Pays et territoires :',
+    'Länder und Gebiete:',
+  ],
+  [
+    'View countries and territories',
+    'Ver países y territorios',
+    'Voir les pays et territoires',
+    'Länder und Gebiete anzeigen',
+  ],
   ['Your route', 'Tu ruta', 'Votre trajet', 'Deine Route'],
   [
     'You found a shorter route!',

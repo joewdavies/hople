@@ -49,3 +49,4 @@ What the brief did not settle.
   the game shows the one closest to the player's own, over `src/data/known.json`.
 - **Suggestions (Joe):** a city 50 times larger comes before a small one of the exact
   name, so that Jakar does not slip in for Jakarta.
+- **Countries in the statistics (Joe):** those of the start, the cities landed in, and the destination once won; not what a hop flies over.

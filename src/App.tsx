@@ -17,7 +17,7 @@ import {
   useDailyRound,
   useLanguage,
 } from '@joewdavies/minigame-kit';
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { CityInput } from './CityInput';
 import known from './data/known.json';
 import routes from './data/routes.json';
@@ -33,8 +33,14 @@ import {
 } from './lib/rules';
 import { loadCities, type Cities } from './lib/cities';
 import { routeRadiusKm } from './lib/radius';
+import { toRecord } from './lib/visited';
 import { RouteMap, type Guess } from './map/RouteMap';
 import { Practice } from './Practice';
+
+// With the world map, which is large: loaded when the statistics are opened.
+const Visited = lazy<ComponentType>(() =>
+  import('./Visited').catch(() => ({ default: () => null })),
+);
 
 const day = todayKeyLocal();
 const asked = Number(new URLSearchParams(window.location.search).get('sample'));
@@ -116,15 +122,28 @@ export function App() {
     initial: () => ({ key, guesses: [], gaveUp: false }),
     parse,
     status,
-    record: (s, result) =>
-      history.buildRecord({
+    record: (s, result) => {
+      const service = sample ? sampleHistory : history;
+      const game = service.buildRecord({
         result,
         date: day,
         // A backup holds at most 100.
-        guesses: s.guesses.slice(0, 100).map((g) => g.city.name),
+        guesses: s.guesses.slice(0, 100).map(toRecord),
         score: s.guesses.length,
         detail: route,
-      }),
+      });
+      // A round kept before guesses had their country is replaced, or it would
+      // count twice.
+      const all = service.getAll();
+      const others = all.filter(
+        (g) =>
+          g.date !== day ||
+          g.detail !== route ||
+          g.guesses.join() === game.guesses.join(),
+      );
+      if (others.length < all.length) service.replaceHistory(others);
+      return game;
+    },
   });
   useEffect(() => {
     if (newDay && !sample) startNewDay();
@@ -293,6 +312,7 @@ export function App() {
           stats={
             <StatsModal
               service={history}
+              extra={<Visited />}
               scoreChart={{
                 title: t('Wins by cities typed'),
                 averageLabel: t('Average cities per win:'),

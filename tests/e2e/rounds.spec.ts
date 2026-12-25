@@ -177,3 +177,32 @@ test('a sample is played apart from the day and starts afresh', async ({
   await expect(page.getByText('Get from Dakar')).toHaveCount(0);
   await expect(giveUp).toBeVisible();
 });
+
+test('the statistics map the countries hopped through', async ({ page }) => {
+  const { say } = await open(page);
+  for (const name of ['Seville', 'Rome', 'Madrid', 'Bilbao', 'Nantes'])
+    await say(name);
+  for (const name of ['Paris', 'Essen']) await say(name);
+  await page.getByRole('region', { name: 'Game result' }).waitFor();
+  // As it was kept before, without countries: opened again, it counts once.
+  await page.evaluate(() => {
+    const key = 'hopleHistory.v1';
+    const kept = JSON.parse(localStorage.getItem(key)!);
+    kept.items[0].guesses = kept.items[0].guesses.map(
+      (guess: string) => guess.split(',')[0],
+    );
+    localStorage.setItem(key, JSON.stringify(kept));
+  });
+  await page.reload();
+  await page.getByRole('region', { name: 'Game result' }).waitFor();
+  await page.getByRole('button', { name: 'Open stats' }).click();
+  const stats = page.getByRole('dialog', { name: 'Statistics' });
+  await expect(stats).toContainText('Countries and territories: 4');
+  await stats.getByText('View countries and territories').click();
+  for (const country of ['Portugal', 'Spain', 'France', 'Germany'])
+    await expect(
+      stats.locator('details').getByText(country, { exact: true }),
+    ).toBeVisible();
+  await expect(stats.getByText('Lisbon → Berlin')).toHaveCount(1);
+  await expect(stats.locator('svg path.country').first()).toBeAttached();
+});
