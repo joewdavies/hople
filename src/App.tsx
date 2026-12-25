@@ -33,6 +33,7 @@ import {
 import { loadCities, type Cities } from './lib/cities';
 import { routeRadiusKm } from './lib/radius';
 import { RouteMap, type Guess } from './map/RouteMap';
+import { Practice } from './Practice';
 
 const day = todayKeyLocal();
 const params = new URLSearchParams(window.location.search);
@@ -224,18 +225,18 @@ export function App() {
               rules={
                 <HowToPlay
                   intro={[
-                    t('Get from the start to the destination.'),
                     t(
-                      'Type any city or town inside the circle, not just capitals: you hop there and the circle moves with you.',
-                    ),
-                    t(
-                      'When the destination is inside the circle, you hop there and win.',
-                    ),
-                    t(
-                      'A city outside the circle counts as a guess, but you stay put. Unknown names cost nothing.',
+                      'Hop from city to city to reach the destination, in as few cities as you can. Try it:',
                     ),
                   ]}
-                />
+                >
+                  <Practice />
+                  <Text size="sm">
+                    {t(
+                      'In the game you type the names. Any city or town works, not just capitals, and a name we don’t know costs nothing.',
+                    )}
+                  </Text>
+                </HowToPlay>
               }
               about={
                 <>

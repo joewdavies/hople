@@ -44,6 +44,8 @@ export type RouteMapProps = {
   onRevealDone: () => void;
   /** The result is on the page, above the map. */
   revealed: boolean;
+  /** The practice round in Help: no legend. */
+  practice?: boolean;
 };
 
 /** The height left by an on-screen keyboard, which `dvh` ignores on iPhones. */
@@ -213,7 +215,7 @@ export function RouteMap(props: RouteMapProps) {
         </VisuallyHidden>
       </Box>
       {/* Below the map, so that it covers neither a line nor a button. */}
-      {status !== 'playing' && (
+      {status !== 'playing' && !props.practice && (
         <Group gap="md" justify="center">
           <Text size="sm" className="hople-key hople-key-you">
             {t('Your route')}

@@ -54,3 +54,12 @@ body:has(.mgk-keyboard) .hople-map {
 .hople-key-best::before {
   background: var(--hople-best);
 }
+
+/* The practice round in Help: a picture, with no controls. */
+body .hople-practice .hople-map.hople-map {
+  height: 200px;
+}
+
+.hople-practice .mgk-map-buttons {
+  display: none;
+}

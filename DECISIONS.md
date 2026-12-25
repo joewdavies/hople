@@ -31,3 +31,4 @@ What the brief did not settle.
   the country's own languages for the rest.
 - **Not cities:** metropolitan areas and regions that Wikidata calls settlements.
 
+- Help teaches with a practice round (Madrid → Rome) on the real map, not a list of rules (Joe found it tedious).
