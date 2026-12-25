@@ -12,7 +12,7 @@
 
 ## State after checkpoint 1 changes
 
-- Live: https://joewdavies.github.io/hople/ (noindex). CI and deploy green.
+- Live: https://joewdavies.github.io/hople/, indexed since 2026-12-25 (Joe).
 - Joe is playtesting. Since: confirm on give up, fixed suggestion strip, no miss toast,
   no single-country routes, famous-city check (see DECISIONS.md).
 - Circle = route distance / 5.15. Preview links `?route=1..6`.
@@ -25,7 +25,7 @@
 - Map is drawn in `src/map/` on the kit's `GameMap`. Not tried on a real phone.
 
 - Route legend and en/es/fr/de done. Keyboard is also in Statle and Trainle.
-- 2026-12-24: Hople added to `games.json` (all games list it). Still `noindex`;
+- 2026-12-24: Hople added to `games.json` (all games list it). `noindex` removed 2026-12-25;
   Joe is posting it on Bluesky. Only 6 routes.
 
 ## To do later

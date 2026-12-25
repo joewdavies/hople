@@ -30,7 +30,7 @@ State, decisions and next step: `docs/PLAN.md`. Also `DECISIONS.md`.
 - Never edit or upgrade Statle, Trainle, Peakle or Crossworld.
 - Ponytail full mode, but never cut city coverage, tests or accessibility.
 - Never load city data into a model's context.
-- `noindex` and no `games.json` entry until launch.
+- Public and indexed, listed in `games.json` (Joe, 2026-12-25).
 
 ## Git
 
