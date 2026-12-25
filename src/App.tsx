@@ -290,6 +290,15 @@ export function App() {
         .replace('{from}', from.name)
         .replace('{to}', to.name)}
       playing={!over}
+      about={[
+        t(
+          'Hople is a free daily geography game. Hop from city to city to get from the start to the destination.',
+        ),
+        t(
+          'Name a city inside the circle to hop there, and the circle moves with you. When the destination is inside the circle, you win. There is no limit on guesses, but fewer is better.',
+        ),
+        t('Everyone gets the same route, and a new one arrives at midnight.'),
+      ]}
     >
       {revealed && (
         <GameResultSection ref={resultRef} gameStatus={gameStatus}>

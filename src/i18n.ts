@@ -5,6 +5,24 @@ type Row = [en: string, es: string, fr: string, de: string];
 
 const rows: Row[] = [
   [
+    'Hople is a free daily geography game. Hop from city to city to get from the start to the destination.',
+    'Hople es un juego de geografía diario y gratuito. Salta de ciudad en ciudad para ir desde la salida hasta el destino.',
+    'Hople est un jeu de géographie quotidien et gratuit. Sautez de ville en ville pour aller du départ à la destination.',
+    'Hople ist ein kostenloses tägliches Geografiespiel. Hüpfe von Stadt zu Stadt, um vom Start zum Ziel zu kommen.',
+  ],
+  [
+    'Name a city inside the circle to hop there, and the circle moves with you. When the destination is inside the circle, you win. There is no limit on guesses, but fewer is better.',
+    'Nombra una ciudad dentro del círculo para saltar allí, y el círculo se mueve contigo. Cuando el destino está dentro del círculo, ganas. No hay límite de intentos, pero cuantos menos, mejor.',
+    'Nommez une ville dans le cercle pour y sauter, et le cercle vous suit. Quand la destination est dans le cercle, vous gagnez. Le nombre d’essais est illimité, mais moins il y en a, mieux c’est.',
+    'Nenne eine Stadt im Kreis, um dorthin zu springen, und der Kreis wandert mit. Liegt das Ziel im Kreis, gewinnst du. Die Zahl der Versuche ist unbegrenzt, aber je weniger, desto besser.',
+  ],
+  [
+    'Everyone gets the same route, and a new one arrives at midnight.',
+    'Todos reciben la misma ruta, y a medianoche llega una nueva.',
+    'Tout le monde reçoit le même itinéraire, et un nouveau arrive à minuit.',
+    'Alle bekommen dieselbe Route, und um Mitternacht kommt eine neue.',
+  ],
+  [
     'A daily city-hopping game',
     'Un juego diario de saltar de ciudad en ciudad',
     'Un jeu quotidien de ville en ville',

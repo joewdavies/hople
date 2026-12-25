@@ -185,7 +185,7 @@ export function RouteMap(props: RouteMapProps) {
           projection={projection}
           zoom={ZOOM}
           clamp={clampView}
-          // While playing, all of the page is in view: nothing to scroll to.
+          // While playing, only the About section is out of view.
           oneFinger={status === 'playing' ? 'map' : 'page'}
           label={`${from.name} → ${to.name}`}
         />

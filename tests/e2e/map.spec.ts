@@ -202,3 +202,54 @@ test('all the buttons fit the lowest map', async ({ page }) => {
     .boundingBox())!;
   expect(last.y + last.height).toBeLessThanOrEqual(box.y + box.height);
 });
+
+/** Real touches: `paths` has where each finger starts and ends. */
+async function drag(page: Page, ...paths: [number, number, number, number][]) {
+  const client = await page.context().newCDPSession(page);
+  const at = (share: number) =>
+    paths.map(([x0, y0, x1, y1], id) => ({
+      id,
+      x: x0 + (x1 - x0) * share,
+      y: y0 + (y1 - y0) * share,
+    }));
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', share = 0) =>
+    client.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : at(share),
+    });
+  await send('touchStart');
+  for (let i = 1; i <= 10; i++) await send('touchMove', i / 10);
+  await send('touchEnd');
+}
+
+test('fingers on the map move it, not the page; elsewhere they scroll to the About section', async ({
+  page,
+}) => {
+  const { map, say } = await open(page);
+  const about = page.getByRole('region', { name: 'About Hople' });
+  await expect(about.getByRole('link', { name: 'Statle' })).toBeVisible();
+  expect((await about.boundingBox())!.y).toBeGreaterThanOrEqual(640);
+  const scrolled = () => page.evaluate(() => scrollY);
+  const reset = map.getByRole('button', { name: 'Reset view' });
+  const box = (await map.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+
+  // One finger, up: it would scroll the page if the map let it.
+  await drag(page, [x, y + 50, x, y - 50]);
+  await expect(reset).toBeVisible();
+  expect(await scrolled()).toBe(0);
+  await reset.tap();
+  await expect(reset).toHaveCount(0);
+
+  // Two fingers apart: a zoom.
+  await drag(page, [x - 20, y, x - 90, y], [x + 20, y, x + 90, y]);
+  await expect(reset).toBeVisible();
+  expect(await scrolled()).toBe(0);
+
+  // Beside the map the page scrolls, and a guess still plays from there.
+  await drag(page, [x, box.y - 12, x, 5]);
+  await expect.poll(scrolled).toBeGreaterThan(0);
+  await say('Seville');
+  await expect(map).toContainText('You are in Seville');
+});
