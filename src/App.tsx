@@ -306,6 +306,7 @@ export function App() {
         status={gameStatus}
         showBest={over ? (bestRoute ?? undefined) : undefined}
         onRevealDone={finishReveal}
+        revealed={revealed}
       />
 
       {revealed && <MoreDailyGames />}

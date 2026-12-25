@@ -13,6 +13,7 @@ import {
   type MapPainter,
 } from '@joewdavies/minigame-kit';
 import {
+  Fragment,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -41,6 +42,8 @@ export type RouteMapProps = {
   showBest?: City[];
   /** Call once the last animation of a finished round is over. */
   onRevealDone: () => void;
+  /** The result is on the page, above the map. */
+  revealed: boolean;
 };
 
 /** The height left by an on-screen keyboard, which `dvh` ignores on iPhones. */
@@ -62,7 +65,8 @@ function useVisibleHeight() {
 
 /** The kit's map, which this one frames anew on every guess. */
 export function RouteMap(props: RouteMapProps) {
-  const { from, to, path, radiusKm, status, showBest, onRevealDone } = props;
+  const { from, to, path, radiusKm, status, showBest, onRevealDone, revealed } =
+    props;
   const { t } = useLanguage();
   const scheme = useComputedColorScheme('light');
   const visibleHeight = useVisibleHeight();
@@ -162,7 +166,9 @@ export function RouteMap(props: RouteMapProps) {
     ),
   );
   return (
-    <>
+    // Put anew below the result: pushed down, it counts as a layout shift. The
+    // key is here, not on RouteMap, to keep the borders.
+    <Fragment key={String(revealed)}>
       <Box
         ref={box}
         role="group"
@@ -219,6 +225,6 @@ export function RouteMap(props: RouteMapProps) {
           )}
         </Group>
       )}
-    </>
+    </Fragment>
   );
 }

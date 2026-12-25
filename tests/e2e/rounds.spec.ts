@@ -91,3 +91,36 @@ test('before the first puzzle the share shows the route number', async ({
     /^Hople #2 Santiago → Houston/,
   );
 });
+
+/** Sums the layout shifts from now on, as Google's CLS does. */
+const watchShifts = (page: Page) =>
+  page.evaluate(() => {
+    const seen = window as unknown as { shift: number };
+    seen.shift = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const { value, hadRecentInput } = entry as PerformanceEntry & {
+          value: number;
+          hadRecentInput: boolean;
+        };
+        if (!hadRecentInput) seen.shift += value;
+      }
+    }).observe({ type: 'layout-shift' });
+  });
+
+const shifted = (page: Page) =>
+  page.evaluate(() => (window as unknown as { shift: number }).shift);
+
+test('the result does not count as a layout shift', async ({ page }) => {
+  // Without motion the result comes at once, and a shift that soon is excused.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const { say } = await open(page);
+  for (const name of ['Seville', 'Madrid', 'Bilbao', 'Nantes', 'Paris'])
+    await say(name);
+  await watchShifts(page);
+  await say('Essen');
+  await page.getByRole('region', { name: 'Game result' }).waitFor();
+  // Past the next frame, when a shift would be reported.
+  await page.waitForTimeout(300);
+  expect(await shifted(page)).toBeLessThan(0.1);
+});
