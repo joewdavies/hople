@@ -12,7 +12,7 @@
     <link rel="canonical" href="https://joewdavies.github.io/hople/" />
     <meta
       name="description"
-      content="A daily geography game: get from one city to another by naming cities inside the circle."
+      content="Hople is a free daily geography game: hop from city to city, naming places inside the circle, to reach the destination. A new route every day."
     />
     <link rel="icon" href="/img/icon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -21,19 +21,66 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://joewdavies.github.io/hople/" />
+    <meta property="og:site_name" content="Hople" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hople — a daily city-hopping game" />
     <meta property="og:title" content="Hople — a daily city-hopping game" />
     <meta
       property="og:description"
-      content="A daily geography game: get from one city to another by naming cities inside the circle."
+      content="Hople is a free daily geography game: hop from city to city, naming places inside the circle, to reach the destination. A new route every day."
     />
     <meta
       property="og:image"
       content="https://joewdavies.github.io/hople/img/og-image.png"
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        "name": "Hople",
+        "url": "https://joewdavies.github.io/hople/",
+        "image": "https://joewdavies.github.io/hople/img/og-image.png",
+        "description": "Hople is a free daily geography game: hop from city to city, naming places inside the circle, to reach the destination. A new route every day.",
+        "applicationCategory": "GameApplication",
+        "genre": "Geography",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": ["en", "es", "fr", "de"],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": 0,
+          "priceCurrency": "EUR"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Joe Davies"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript
+      ><h1>Hople</h1>
+      <p>
+        Hople is a free daily geography game: hop from city to city, naming
+        places inside the circle, to reach the destination. A new route every
+        day.
+      </p>
+      <p>Hople needs JavaScript.</p>
+      <h2>More daily games</h2>
+      <ul>
+        <li><a href="/statle/">Statle</a></li>
+        <li><a href="/trainle/">Trainle</a></li>
+        <li><a href="/peakle/">Peakle</a></li>
+        <li><a href="/crossworld/">Crossworld</a></li>
+      </ul></noscript
+    >
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
