@@ -23,3 +23,8 @@ Checks: `npm run lint && npm run typecheck && npm test && npm run build && npm r
   load at once; the rest come a file at a time as names are typed
   (`public/data/cities/`, see `src/lib/shards.ts`).
 - Borders: [Natural Earth](https://www.naturalearthdata.com/), public domain.
+
+## Privacy
+
+No cookies, ads or accounts. Your results stay in your browser.
+[GoatCounter](https://www.goatcounter.com/) counts visits and wins anonymously.

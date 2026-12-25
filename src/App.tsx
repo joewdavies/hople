@@ -21,6 +21,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CityInput } from './CityInput';
 import routes from './data/routes.json';
 import { game, history, routeFor } from './game';
+import { useGameEvents } from './lib/analytics';
 import {
   bestKnownRoute,
   distanceKm,
@@ -133,6 +134,7 @@ export function App() {
   }, [newDay, startNewDay]);
   const revealed = over && endRevealDone;
   const count = state.guesses.length;
+  useGameEvents(gameStatus, count);
   const tried = triedSinceHop(state.guesses);
 
   const bestRoute = useMemo(
@@ -236,23 +238,30 @@ export function App() {
                 />
               }
               about={
-                <Text size="sm">
-                  {t('City data:')}{' '}
-                  <Anchor href="https://www.geonames.org/">GeoNames</Anchor> (
-                  <Anchor href="https://creativecommons.org/licenses/by/4.0/">
-                    CC BY 4.0
-                  </Anchor>
-                  ), <Anchor href="https://www.wikidata.org/">Wikidata</Anchor>{' '}
-                  (
-                  <Anchor href="https://creativecommons.org/publicdomain/zero/1.0/">
-                    CC0
-                  </Anchor>
-                  ). {t('Borders:')}{' '}
-                  <Anchor href="https://www.naturalearthdata.com/">
-                    Natural Earth
-                  </Anchor>
-                  .
-                </Text>
+                <>
+                  <Text size="sm">
+                    {t('City data:')}{' '}
+                    <Anchor href="https://www.geonames.org/">GeoNames</Anchor> (
+                    <Anchor href="https://creativecommons.org/licenses/by/4.0/">
+                      CC BY 4.0
+                    </Anchor>
+                    ),{' '}
+                    <Anchor href="https://www.wikidata.org/">Wikidata</Anchor> (
+                    <Anchor href="https://creativecommons.org/publicdomain/zero/1.0/">
+                      CC0
+                    </Anchor>
+                    ). {t('Borders:')}{' '}
+                    <Anchor href="https://www.naturalearthdata.com/">
+                      Natural Earth
+                    </Anchor>
+                    .
+                  </Text>
+                  <Text size="sm">
+                    {t(
+                      'This site uses GoatCounter, a privacy-friendly analytics tool. It does not use cookies or collect personal data. It only collects anonymised usage statistics to understand overall traffic patterns. Your results stay in this browser.',
+                    )}
+                  </Text>
+                </>
               }
             />
           }

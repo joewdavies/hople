@@ -47,6 +47,12 @@ const rows: Row[] = [
     'Eine Stadt außerhalb des Kreises zählt als Versuch, aber du bleibst stehen. Unbekannte Namen kosten nichts.',
   ],
   ['City data:', 'Datos de ciudades:', 'Données des villes :', 'Städtedaten:'],
+  [
+    'This site uses GoatCounter, a privacy-friendly analytics tool. It does not use cookies or collect personal data. It only collects anonymised usage statistics to understand overall traffic patterns. Your results stay in this browser.',
+    'Este sitio usa GoatCounter, una herramienta de análisis respetuosa con la privacidad. No usa cookies ni recopila datos personales. Solo recopila estadísticas de uso anonimizadas para entender los patrones generales de tráfico. Tus resultados se quedan en este navegador.',
+    'Ce site utilise GoatCounter, un outil d’analyse respectueux de la vie privée. Il n’utilise pas de cookies et ne collecte aucune donnée personnelle, uniquement des statistiques anonymisées sur la fréquentation. Vos résultats restent dans ce navigateur.',
+    'Diese Website verwendet GoatCounter, ein datenschutzfreundliches Analysetool. Es nutzt keine Cookies und erhebt keine personenbezogenen Daten, sondern nur anonyme Nutzungsstatistiken zur Erkennung allgemeiner Besuchsmuster. Deine Ergebnisse bleiben in diesem Browser.',
+  ],
   ['Borders:', 'Fronteras:', 'Frontières :', 'Grenzen:'],
   [
     'Wins by cities typed',

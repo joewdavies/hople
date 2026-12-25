@@ -124,3 +124,32 @@ test('the result does not count as a layout shift', async ({ page }) => {
   await page.waitForTimeout(300);
   expect(await shifted(page)).toBeLessThan(0.1);
 });
+
+test('GoatCounter hears once how a round ended', async ({ page }) => {
+  // The real script does not count on localhost; this one keeps the events.
+  await page.route('**/gc.zgo.at/count.js', (r) =>
+    r.fulfill({
+      contentType: 'text/javascript',
+      body: 'window.counted = []; window.goatcounter = { count: (e) => window.counted.push(e.path) };',
+    }),
+  );
+  const counted = () =>
+    page.evaluate(() => (window as unknown as { counted: string[] }).counted);
+  const { say } = await open(page);
+  for (const name of ['Seville', 'Madrid', 'Bilbao', 'Nantes', 'Paris'])
+    await say(name);
+  expect(await counted()).toEqual([]);
+  await say('Essen');
+  await expect.poll(counted).toEqual(['won-6']);
+  await page.reload();
+  await page.getByRole('region', { name: 'Game result' }).waitFor();
+  expect(await counted()).toEqual([]);
+
+  await open(page, '?route=2');
+  await page.getByRole('button', { name: 'Give up' }).click();
+  await page
+    .getByRole('dialog', { name: 'Give up?' })
+    .getByRole('button', { name: 'Give up' })
+    .click();
+  await expect.poll(counted).toEqual(['failed']);
+});
