@@ -149,3 +149,31 @@ test('GoatCounter hears once how a round ended', async ({ page }) => {
     .click();
   await expect.poll(counted).toEqual(['failed']);
 });
+
+test('a sample is played apart from the day and starts afresh', async ({
+  page,
+}) => {
+  await page.goto('./?sample=1');
+  await expect(page.getByText('Get from Dakar to Melbourne.')).toBeVisible();
+  const giveUp = page.getByRole('button', { name: 'Give up' });
+  await giveUp.click();
+  await page
+    .getByRole('dialog', { name: 'Give up?' })
+    .getByRole('button', { name: 'Give up' })
+    .click();
+  await page.getByRole('region', { name: 'Game result' }).waitFor();
+  // Only the samples' own history mentions the route.
+  const kept = await page.evaluate(() =>
+    Object.keys(localStorage).filter((key) =>
+      localStorage.getItem(key)!.includes('Dakar'),
+    ),
+  );
+  expect(kept).toHaveLength(1);
+  expect(kept[0]).toMatch(/^hople-sample/);
+  await page.reload();
+  await expect(giveUp).toBeVisible();
+
+  await page.goto('./');
+  await expect(page.getByText('Get from Dakar')).toHaveCount(0);
+  await expect(giveUp).toBeVisible();
+});

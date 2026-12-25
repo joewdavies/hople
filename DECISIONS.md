@@ -8,8 +8,9 @@ What the brief did not settle.
 - **Siblings:** kit and Peakle are read from `C:\Users\Lenovo\Documents\github`.
 - **Best score:** shortest path over well-known cities, so that a smaller city can
   beat it. Each route carries its own path, so the game shows the one we checked.
-- **Days:** number 1 is 2026-12-25. The first two routes are of the old six. No
-  preview links: they would give the coming days away.
+- **Days:** number 1 is 2026-12-25. The first two routes are of the old six. `?sample=1` to
+  `?sample=6` play fixed routes apart from the statistics (Joe), with no dates: a
+  link to any day would give it away.
 - **Checkpoint 1 (Joe):** the circle is no longer one fixed size. It is the
   route's distance / 5.15, which keeps Lisbon to Berlin at 450 km and gives
   every route a similar number of hops.

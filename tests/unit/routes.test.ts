@@ -15,6 +15,7 @@ import {
   type Route,
 } from '../../pipeline/generate';
 import shipped from '../../src/data/routes.json';
+import { SAMPLES, sampleRoute } from '../../src/game';
 import { routeRadiusKm } from '../../src/lib/radius';
 import {
   distanceKm,
@@ -162,4 +163,21 @@ test('no way over water without cities', () => {
 test('few routes of the year have a step with only two good cities', () => {
   const tight = year.filter((r) => Math.min(...r.options) < 3);
   expect(tight.length).toBeLessThan(DAYS / 10);
+});
+
+test('every sample is a route, and no other number is', () => {
+  const names = SAMPLES.map((_, i) => {
+    const route = sampleRoute(i + 1, shipped);
+    return route && `${route.from.name}-${route.to.name}`;
+  });
+  expect(names).toEqual([
+    'Dakar-Melbourne',
+    'London-Sydney',
+    'Lisbon-Berlin',
+    'Krakow-London',
+    'San Francisco-Johannesburg',
+    'Kuala Lumpur-Miami',
+  ]);
+  for (const n of [0, 7, -1, NaN])
+    expect(sampleRoute(n, shipped)).toBeUndefined();
 });

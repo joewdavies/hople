@@ -20,7 +20,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { CityInput } from './CityInput';
 import routes from './data/routes.json';
-import { game, history, routeFor } from './game';
+import { game, history, routeFor, sampleHistory, sampleRoute } from './game';
 import { useGameEvents } from './lib/analytics';
 import {
   distanceKm,
@@ -35,7 +35,11 @@ import { RouteMap, type Guess } from './map/RouteMap';
 import { Practice } from './Practice';
 
 const day = todayKeyLocal();
-const picked = routeFor(day, routes);
+const asked = Number(new URLSearchParams(window.location.search).get('sample'));
+const sampled = sampleRoute(asked, routes);
+/** The number of the sample being played; 0 for the day's own route. */
+const sample = sampled ? asked : 0;
+const picked = sampled ?? routeFor(day, routes);
 const { from, to } = picked;
 const radius = routeRadiusKm(distanceKm(from, to));
 const puzzle = puzzleNumberFor(game.firstPuzzle, day);
@@ -49,6 +53,8 @@ const marker = (guesses: Guess[]) =>
   guesses.findLast((g) => g.inside)?.city ?? from;
 
 function parse(saved: unknown): State | null {
+  // A sample starts afresh every time.
+  if (sample) return null;
   const state = saved as Partial<State> | null;
   return state?.key === key &&
     Array.isArray(state.guesses) &&
@@ -100,8 +106,8 @@ export function App() {
     newDay,
     startNewDay,
   } = useDailyRound<State>({
-    history,
-    day,
+    history: sample ? sampleHistory : history,
+    day: sample ? `sample-${sample}` : day,
     // The kit looks again on return to the page; its one reload timer can run
     // late after a phone has slept.
     atMidnight: 'notify',
@@ -119,11 +125,11 @@ export function App() {
       }),
   });
   useEffect(() => {
-    if (newDay) startNewDay();
+    if (newDay && !sample) startNewDay();
   }, [newDay, startNewDay]);
   const revealed = over && endRevealDone;
   const count = state.guesses.length;
-  useGameEvents(gameStatus, count);
+  useGameEvents(sample ? 'playing' : gameStatus, count);
   const tried = triedSinceHop(state.guesses);
 
   // Major cities, all here from the start.
@@ -145,7 +151,7 @@ export function App() {
     [state.guesses],
   );
   const firstLine =
-    `${game.name} #${puzzle} ${route} ` +
+    `${game.name} ${sample ? `sample ${sample}` : `#${puzzle}`} ${route} ` +
     (gameStatus === 'lost'
       ? `${t('gave up after')} ${count}`
       : `${t('in')} ${count}`) +
