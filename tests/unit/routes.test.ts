@@ -115,3 +115,8 @@ test('a year of routes is spread over the world and does not repeat itself', () 
 test('no way over water without cities', () => {
   expect(solve(find('Honolulu'), find('Tokyo'))).toBeNull();
 });
+
+test('few routes of the year have a step with only two good cities', () => {
+  const tight = year.filter((r) => Math.min(...r.options) < 3);
+  expect(tight.length).toBeLessThan(DAYS / 10);
+});

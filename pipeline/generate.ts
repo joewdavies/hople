@@ -217,6 +217,9 @@ export function candidates() {
   return { good, out, pairs, ends: ends.length };
 }
 
+/** What a tight route costs in the schedule: 16 in the first year, against 184 at 0. */
+const TIGHT = 12;
+
 /** Short, medium or long, so that the days differ. */
 const length = (r: Route) => {
   const km = distanceKm(r.from, r.to);
@@ -258,6 +261,8 @@ export function schedule(good: Route[], days: number): Route[] {
           (n, c) => n + 3 * used(String(c.id)) + used(country(c)) / 3 + (6 * used(c.continent)) / (day + 1),
           (9 * used(length(r))) / (day + 1),
         ) +
+        // Too easy rather than too hard: a step with only two good cities is a last resort.
+        (Math.min(...r.options) < 3 ? TIGHT : 0) +
         // Not the same part of the world two days running.
         (before && geoDistance([before.from.lon, before.from.lat], [r.from.lon, r.from.lat]) < 0.5 ? 2 : 0);
       if (cost < least) [best, least] = [r, cost];
