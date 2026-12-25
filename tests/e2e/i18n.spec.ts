@@ -4,7 +4,7 @@ test('switching language, kept after a reload, and the legend', async ({
   page,
 }) => {
   await page.route('**/games.json', (r) => r.fulfill({ json: { games: [] } }));
-  await page.goto('./?route=1');
+  await page.goto('./');
   const legend = page.getByText('Your route', { exact: true });
   await expect(legend).toHaveCount(0);
   await page.getByRole('button', { name: 'Change language' }).click();

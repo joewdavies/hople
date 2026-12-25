@@ -1,10 +1,8 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import routes from '../../src/data/routes.json';
 import { routeFor } from '../../src/game';
 import { normalize } from '../../src/lib/normalize';
 import {
-  bestKnownRoute,
   buildIndex,
   distanceKm,
   inside,
@@ -65,7 +63,7 @@ describe('rules', () => {
   });
 
   it('scales the circle with the route', () => {
-    const [lisbon, berlin] = [routes[0]!.from, routes[0]!.to];
+    const [lisbon, berlin] = [routes[1]!.from, routes[1]!.to];
     expect(routeRadiusKm(distanceKm(lisbon, berlin))).toBeCloseTo(450, -1);
   });
 
@@ -91,47 +89,11 @@ describe('rules', () => {
     expect(shortestPath(index.cities, city(1), city(7), 600)).toBeNull();
   });
 
-  it('knows only well-known cities for the best route', () => {
-    const cities = buildIndex([
-      row(1, 'Start', 0),
-      row(2, 'Village', 5, 299_999),
-      row(3, 'End', 10),
-      row(4, 'Town', 4, 300_000),
-      row(5, 'City', 8, 300_000),
-    ]).cities;
-    const [start, end] = [cities[0]!, cities[2]!];
-    expect(shortestPath(cities, start, end, 600)?.map((c) => c.id)).toEqual([
-      2,
-    ]);
-    expect(bestKnownRoute(cities, start, end, 600)?.map((c) => c.id)).toEqual([
-      4, 5,
-    ]);
-  });
-
-  it('has these best counts on the real routes', () => {
-    const rows = JSON.parse(
-      readFileSync('public/data/cities/core.json', 'utf8'),
-    ) as CityRow[];
-    const { cities } = buildIndex(rows);
-    expect(
-      routes.map(
-        (r) =>
-          bestKnownRoute(
-            cities,
-            r.from,
-            r.to,
-            routeRadiusKm(distanceKm(r.from, r.to)),
-          )?.length,
-      ),
-    ).toEqual([6, 5, 5, 5, 5, 5]);
-  });
-
-  it('cycles the routes by day, also before the first puzzle', () => {
+  it('gives a route a day and starts again after the last', () => {
     const routes = ['a', 'b', 'c'];
-    expect(routeFor('2027-01-01', routes)).toBe('a');
-    expect(routeFor('2027-01-05', routes)).toBe('b');
-    expect(routeFor('2026-12-31', routes)).toBe('c');
-    expect(routeFor('2026-12-24', routes)).toBe('b');
+    expect(routeFor('2026-12-25', routes)).toBe('a');
+    expect(routeFor('2026-12-26', routes)).toBe('b');
+    expect(routeFor('2027-01-01', routes)).toBe('b');
   });
 });
 

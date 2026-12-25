@@ -6,9 +6,10 @@ What the brief did not settle.
 - **Pipeline:** Node scripts in TypeScript, so that the build and the game share
   one name normaliser (`src/lib/normalize.ts`).
 - **Siblings:** kit and Peakle are read from `C:\Users\Lenovo\Documents\github`.
-- **Best score:** shortest path over cities of 300,000 or more, so that a
-  smaller city can beat it.
-- **Preview:** `?route` and `?r` exist only until launch.
+- **Best score:** shortest path over well-known cities, so that a smaller city can
+  beat it. Each route carries its own path, so the game shows the one we checked.
+- **Days:** number 1 is 2026-12-25. The first two routes are of the old six. No
+  preview links: they would give the coming days away.
 - **Checkpoint 1 (Joe):** the circle is no longer one fixed size. It is the
   route's distance / 5.15, which keeps Lisbon to Berlin at 450 km and gives
   every route a similar number of hops.
@@ -17,9 +18,8 @@ What the brief did not settle.
 - **No single-country routes (Joe):** start and destination are in different
   countries (Hong Kong counts as China), and no country holds more than half of
   the best route's typed cities.
-- **Easy enough:** every route but Lisbon to Berlin and London to Sydney can be
-  done with only famous cities (`pipeline/fame.json`), in at most
-  six, and at most one more than the best.
+- **Easy enough:** every route after the first two can be done with only
+  well-known cities (`pipeline/fame.json`), in five or six.
 - **Map controls (Joe):** the same as the other games' maps (`GameMap`); the map
   still frames itself on every guess. One finger moves it while playing, as all
   of the page is then in view, and scrolls the page after the round.
@@ -35,8 +35,11 @@ What the brief did not settle.
 - **Fame:** Wikipedia page views in en/es/fr/de with equal say, number of languages
   and population (`pipeline/fame.ts`). The best known are taken per continent, as
   these Wikipedias lean towards Europe. The old hand list is now the test's yardstick.
-- **Route rules** (`pipeline/generate.ts`, a test each): besides the brief's, no step
-  of the best route hangs on a single city, 60 days before a city is an end again,
-  and at most 30% of starts and destinations in one continent.
-- **War zones:** whole countries, from Wikipedia's list of conflicts (2026-12-25),
-  including Russia, Israel, Iran, Pakistan and Venezuela. Check again at step 6.
+- **Route rules** (`pipeline/generate.ts`, a test each; the shipped year is what the
+  tests check): besides the brief's, no step
+  of the best route hangs on a single city, 50 days before a city is an end again,
+  and at most 30% of starts and destinations in one continent. Nothing over 17,000 km (London to
+  Sydney): nearly opposite cities put the wrong side of the world on the map.
+- **War zones:** no start, destination or suggested city. Whole countries, from Wikipedia's list of conflicts (2026-12-25),
+  including Russia, Israel, Iran, Pakistan and Venezuela. Check again when
+  adding routes.

@@ -8,17 +8,16 @@
 4. [ ] Finished game: search, animation, results, stats, share, help, 4 languages, a11y.
 5. [x] 12 sample routes on a contact sheet. **Checkpoint 2**: Joe left
    it to our advice: this kind of route, a little easier.
-6. [ ] All routes, fresh Opus review: **checkpoint 3** (launch day).
-7. [ ] Launch: `firstPuzzle`, `games.json`, kit `src/games/list.ts`.
+6. [x] A year of routes, reviewed by Opus (Joe left checkpoint 3 to us).
+7. [ ] Launch: `firstPuzzle` and `games.json` done; check kit `src/games/list.ts`.
 
 ## State after checkpoint 1 changes
 
 - Live: https://joewdavies.github.io/hople/, indexed since 2026-12-25 (Joe).
 - Joe is playtesting. Since: confirm on give up, fixed suggestion strip, no miss toast,
   no single-country routes, famous-city check (see DECISIONS.md).
-- Circle = route distance / 5.15. Preview links `?route=1..6`.
-- Lisbon to Berlin and London to Sydney are exempt from the newer route checks (only
-  Seville or Cordoba first). Decide at step 6 whether the rule holds as is.
+- Circle = route distance / 5.15.
+- Routes: 367 days, 2026-12-25 to 2027-12-26, then they start again.
 - City list: about 261,000 places (GeoNames cities500 and alternate names,
   Wikidata, Natural Earth), in `public/data/cities/`: `core.json` at once, the
   rest a file per first letters. Rebuild: `cd pipeline && npm run cities`, then
@@ -27,34 +26,23 @@
 
 - Route legend and en/es/fr/de done. Keyboard is also in Statle and Trainle.
 - 2026-12-24: Hople added to `games.json` (all games list it). `noindex` removed 2026-12-25;
-  Joe is posting it on Bluesky. Only 6 routes.
+  Joe is posting it on Bluesky.
 
 ## To do later
 
 - A typo that adds a missing letter among the first three finds only major
   cities. `p-san.json` is large (260 kB gzipped).
-- Well-known cities for the best route now include parts of big cities.
 
-- Remove `?route` at launch.
-- Keep a finished day if the route list changes mid-day.
 - Best route draws after a win, wider and under the player's line. Translations.
 - Slow connections: a new guess restarts the border download.
-- Well-known = population >= 300k; add capitals once the data marks them.
 - Landscape phones may need scrolling.
 
 ## Next step
 
-Step 6 (`cd pipeline && npm run sheet` draws the first 12 into `cache/sheet-*.png`):
-
-- `schedule(candidates().good, days)` in `pipeline/generate.ts` makes the full set:
-  597 days are possible at a 60-day gap. What limits it is choice: two thirds of
-  the pairs have a step with fewer than three ways on. Asking for three cities on
-  the best route at every step instead of two leaves only 60
-  days, so routes with two come last: 16 in the first year.
-- Every route needs 5 or 6 cities (the circle is distance / 5.15).
-- `src/data/routes.json` is still the old six. The game measures its shortest route
-  by population (300,000 or more); give it the fame list, or some figures are one off.
-- The fame list calls Dubai "Dubai City", as the city list does.
+Step 4: what is left of the finished game. After 2027-12-26 the routes start again.
+To add days, raise `DAYS` in `pipeline/routes.ts` and run it: it never changes days that
+are there. Only about 13 more fit without repeating a pair, so by then loosen a rule or
+let it repeat. `cd pipeline && node sheet.ts 27` draws 12 days from day 27.
 
 ## Kit (v0.12.1 pinned)
 

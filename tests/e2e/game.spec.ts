@@ -8,18 +8,17 @@ type City = { name: string; lat: number; lon: number };
 const routes = JSON.parse(readFileSync('src/data/routes.json', 'utf8')) as {
   from: City;
   to: City;
+  path: number[];
 }[];
-// The first puzzle day plays the first route.
-const { from, to } = routes[0]!;
+// The second day plays the second route.
+const { from, to, path } = routes[1]!;
 
 // Made-up cities along the way, under 450 km apart, and one on the far side.
 const a: [number, number] = [from.lon, from.lat];
 const b: [number, number] = [to.lon, to.lat];
 const steps = Math.ceil((geoDistance(a, b) * 6371) / 450);
 const hops = Array.from({ length: steps - 1 }, (_, i) => `Hopton ${i + 1}`);
-// Well-known cities 250 to 300 km apart: two are too far for one hop, so the
-// best known route is longer than the one through the small towns.
-const bigSteps = Math.ceil((geoDistance(a, b) * 6371) / 300);
+// The cities of the shortest route we know: more than the small towns.
 const row = (
   id: number,
   name: string,
@@ -28,11 +27,11 @@ const row = (
 ) => [900000 + id, name, 'PT', '', lat, lon, population, []];
 const cities = [
   ...hops.map((name, i) => row(i, name, geoInterpolate(a, b)((i + 1) / steps))),
-  ...Array.from({ length: bigSteps - 1 }, (_, i) =>
+  ...path.map((id, i) =>
     row(
-      500 + i,
+      id - 900000,
       `Bigton ${i + 1}`,
-      geoInterpolate(a, b)((i + 1) / bigSteps),
+      geoInterpolate(a, b)((i + 1) / (path.length + 1)),
       500_000,
     ),
   ),
@@ -67,7 +66,7 @@ async function axe(page: Page) {
 }
 
 test('a miss, a hop and a win on a small phone', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2027-01-01T12:00:00+01:00'));
+  await page.clock.setFixedTime(new Date('2026-12-26T12:00:00+01:00'));
   await mockCities(page, cities);
   await page.goto('./');
   const input = page.getByRole('combobox', { name: 'City' });
@@ -124,15 +123,13 @@ test('a miss, a hop and a win on a small phone', async ({ page }) => {
     await send(name);
   }
   await expect(dialog).toBeVisible();
-  await expect(page.getByTestId('announcer')).toContainText(
-    'You found a shorter route!',
-  );
   // axe must not read the dialog half faded in.
   await page.waitForTimeout(600);
   await axe(page);
   await dialog.getByRole('button', { name: 'See result' }).click();
+  // The miss counts, so the small towns only equal the route we know.
   await expect(page.getByRole('region', { name: 'Game result' })).toContainText(
-    'You found a shorter route!',
+    `${path.length} (shortest route ${path.length})`,
   );
   await expectWithoutScrolling(
     page,
@@ -141,8 +138,26 @@ test('a miss, a hop and a win on a small phone', async ({ page }) => {
   );
 });
 
+test('a route shorter than ours is praised', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-26T12:00:00+01:00'));
+  await mockCities(page, cities);
+  await page.goto('./');
+  const input = page.getByRole('combobox', { name: 'City' });
+  await expect(input).toHaveAttribute('placeholder', 'Type any city or town');
+  for (const name of hops) {
+    await input.fill(name);
+    await input.press('Enter');
+  }
+  await expect(page.getByTestId('announcer')).toContainText(
+    'You found a shorter route!',
+  );
+  await expect(page.getByRole('region', { name: 'Game result' })).toContainText(
+    'You found a shorter route!',
+  );
+});
+
 test('giving up asks first', async ({ page }) => {
-  await page.goto('./?route=1');
+  await page.goto('./');
   const dialog = page.getByRole('dialog', { name: 'Give up?' });
   await page.getByRole('button', { name: 'Give up' }).click();
   await dialog.getByRole('button', { name: 'Keep playing' }).click();
@@ -163,7 +178,7 @@ const town = row(2000, 'Quorn', townAt);
 const shard = '**/data/cities/p-quo.json';
 
 async function openWithShard(page: Page) {
-  await page.clock.setFixedTime(new Date('2027-01-01T12:00:00+01:00'));
+  await page.clock.setFixedTime(new Date('2026-12-26T12:00:00+01:00'));
   await mockCities(page, [row(999, 'Farville', [0, 0])], { quo: [town] });
   await page.goto('./');
   const input = page.getByRole('combobox', { name: 'City' });

@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import {
   broken,
-  candidates,
   country,
   fame,
   GAP,
@@ -15,12 +14,22 @@ import {
   type Known,
   type Route,
 } from '../../pipeline/generate';
+import shipped from '../../src/data/routes.json';
 import { routeRadiusKm } from '../../src/lib/radius';
-import { distanceKm, inside, shortestPath } from '../../src/lib/rules';
+import {
+  distanceKm,
+  inside,
+  shortestPath,
+  type CityRow,
+} from '../../src/lib/rules';
 
 const DAYS = 365;
-const { good } = candidates();
-const year = schedule(good, DAYS);
+const byId = new Map(fame.map((c) => [c.id, c]));
+// What the game plays. The first two are older than the rules.
+const year = shipped.slice(2).map((r) => {
+  const route = solve(byId.get(r.from.id)!, byId.get(r.to.id)!)!;
+  return { ...route, path: r.path.map((id) => byId.get(id)!) };
+});
 const find = (name: string) => fame.find((c) => c.name === name)!;
 const lisbonBerlin: Route = {
   from: find('Lisbon'),
@@ -50,6 +59,9 @@ test('each rule turns down a route that breaks it', () => {
   expect(but({ from: find('Kyiv') })).toContain('no war zone');
   expect(but({ path: Array<Known>(7).fill(find('Paris')) })).toContain(
     'short enough',
+  );
+  expect(but({ from: find('Auckland'), to: find('Marrakesh') })).toContain(
+    'map can show it',
   );
   expect(but({ options: [3, 1, 3] })).toContain('more than one good route');
   expect(but({ choices: [3, 2, 3] })).toContain('three choices at every step');
@@ -110,6 +122,37 @@ test('a year of routes is spread over the world and does not repeat itself', () 
   expect(Math.max(...continents.values())).toBeLessThanOrEqual(
     2 * DAYS * MAX_CONTINENT,
   );
+});
+
+test('every city of every route loads at once, where the route says', () => {
+  const core = JSON.parse(
+    readFileSync('public/data/cities/core.json', 'utf8'),
+  ) as CityRow[];
+  const rows = new Map(core.map((r) => [r[0], r]));
+  for (const r of shipped) {
+    for (const c of [r.from, r.to])
+      expect(rows.get(c.id)?.slice(1, 6), c.name).toEqual([
+        c.name,
+        c.cc,
+        expect.any(String),
+        c.lat,
+        c.lon,
+      ]);
+    // Also the two older ones: the path can be played and arrives.
+    const radius = routeRadiusKm(distanceKm(r.from, r.to));
+    const path = r.path.map((id) => {
+      const [, name, cc, , lat, lon] = rows.get(id)!;
+      return { id, name, cc, lat, lon };
+    });
+    [...path, r.to].forEach((c, i) =>
+      expect(inside(path[i - 1] ?? r.from, c, radius), c.name).toBe(true),
+    );
+  }
+});
+
+test('the schedule goes on from the days before and keeps their gap', () => {
+  const [first, second] = year;
+  expect(schedule([first!, second!], 5, [first!])).toEqual([second]);
 });
 
 test('no way over water without cities', () => {

@@ -649,6 +649,7 @@ const routeIds = new Set<City['id']>(
   JSON.parse(readFileSync(`${root}src/data/routes.json`, 'utf8')).flatMap((r: any) => [
     r.from.id,
     r.to.id,
+    ...r.path,
   ]),
 );
 const groups = Map.groupBy(all.sort(order), (c) => `${c.cc}|${normalize(c.name)}`);

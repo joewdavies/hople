@@ -28,7 +28,6 @@ export type CityRow = [
 const TOLERANCE = 1.02;
 const EARTH_KM = 6371.0088;
 const SUGGESTIONS = 6;
-const WELL_KNOWN = 300_000;
 
 export const distanceKm = (a: City, b: City) =>
   geoDistance([a.lon, a.lat], [b.lon, b.lat]) * EARTH_KM;
@@ -240,23 +239,6 @@ export function suggest(index: CityIndex, query: string): City[] {
     .slice(0, SUGGESTIONS)
     .map((f) => f.city);
 }
-
-/**
- * The best known route, over well-known cities only, so that a player who knows
- * smaller ones can beat it.
- */
-export const bestKnownRoute = (
-  cities: readonly City[],
-  from: City,
-  to: City,
-  radiusKm: number,
-) =>
-  shortestPath(
-    cities.filter((c) => population(c) >= WELL_KNOWN),
-    from,
-    to,
-    radiusKm,
-  );
 
 /**
  * The fewest cities to type to get from `from` to within reach of `to`, larger

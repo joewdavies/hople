@@ -17,14 +17,16 @@ export const WELL_KNOWN: Record<string, number> = { EU: 160, AS: 170, NA: 110, A
 export const MIN_CHOICES = 3;
 /** Cities on a shortest route, at every step. */
 export const MIN_OPTIONS = 2;
+/** London to Sydney. Nearly opposite cities make a map of the wrong side of the world. */
+export const MAX_KM = 17000;
 export const MAX_TYPED = 6;
 /** Days before a city is a start or destination again. */
-export const GAP = 60;
+export const GAP = 50;
 /** Most starts and destinations in one continent. */
 export const MAX_CONTINENT = 0.3;
 
 /**
- * No start or destination here: at war, or with fighting or strikes that reach
+ * No start, destination or suggested city here: at war, or with fighting or strikes that reach
  * its big cities (Wikipedia's list of ongoing conflicts, 2026-12-25).
  */
 export const WAR = new Set(
@@ -92,9 +94,9 @@ export function mainlyOneCountry(from: City, to: City) {
 export const mostlyOneCountry = (path: City[]) =>
   path.some((c) => 2 * path.filter((d) => country(d) === country(c)).length > path.length);
 
-export type Route = {
-  from: Known;
-  to: Known;
+type Ends = { from: Known; to: Known };
+
+export type Route = Ends & {
   /** The best known of the shortest routes: the cities typed. */
   path: Known[];
   /** At each step, how many cities lie on a shortest route. */
@@ -159,7 +161,7 @@ export function solve(from: Known, to: Known): Route | null {
       if (choices < MIN_CHOICES) continue;
       for (const j of near(i)) {
         if (left[j] !== still) continue;
-        // Past a war zone only when there is no other way.
+        // Through a war zone only when there is no other way: then the rules turn it down.
         const sum = way.fame + (WAR.has(known[j]!.cc) ? 0 : known[j]!.fame);
         if (sum > (next.get(j)?.fame ?? -1))
           next.set(j, { path: [...way.path, j], fame: sum, choices: [...way.choices, choices] });
@@ -184,7 +186,8 @@ export function broken(r: Route): string[] {
   const rules: Record<string, boolean> = {
     'start and destination well known': [r.from, r.to].every((c) => endpoints.has(c)),
     'different countries': country(r.from) !== country(r.to),
-    'no war zone': !WAR.has(r.from.cc) && !WAR.has(r.to.cc),
+    'no war zone': ![r.from, ...r.path, r.to].some((c) => WAR.has(c.cc)),
+    'map can show it': distanceKm(r.from, r.to) <= MAX_KM,
     'short enough': r.path.length <= MAX_TYPED,
     // No step hangs on one city.
     'more than one good route': r.options.every((n) => n >= MIN_OPTIONS),
@@ -217,18 +220,17 @@ export function candidates() {
   return { good, out, pairs, ends: ends.length };
 }
 
-/** What a tight route costs in the schedule: 16 in the first year, against 184 at 0. */
+/** What a tight route costs in the schedule: 22 in the first year. */
 const TIGHT = 12;
 
 /** Short, medium or long, so that the days differ. */
-const length = (r: Route) => {
+const length = (r: Ends) => {
   const km = distanceKm(r.from, r.to);
   return km < 4000 ? 'short' : km < 9000 ? 'medium' : 'long';
 };
 
-/** The same shuffle every time. */
-function shuffled<T>(list: T[]) {
-  let seed = 1;
+/** The same shuffle every time for a seed. */
+function shuffled<T>(list: T[], seed: number) {
   const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   return list
     .map((item) => ({ item, key: random() }))
@@ -236,21 +238,44 @@ function shuffled<T>(list: T[]) {
     .map(({ item }) => item);
 }
 
+const pair = (r: Ends) => [r.from.id, r.to.id].sort().join();
+
+/** The first of 40 shuffles that fills the days, as one can run into a dead end. */
+export function schedule(good: Route[], days: number, before: Ends[] = []): Route[] {
+  let longest: Route[] = [];
+  for (let seed = 1; seed <= 40 && longest.length < days; seed++) {
+    const next = fill(good, days, before, seed);
+    if (next.length > longest.length) longest = next;
+  }
+  return longest;
+}
+
 /**
- * One route a day: the cities, countries, continents and lengths used least so far come
- * first. Shorter than `days` when no route is left that keeps the rules.
+ * One route a day, after the routes of the days `before`: the cities, countries,
+ * continents and lengths used least so far come first. Shorter than `days` when
+ * no route is left that keeps the rules.
  */
-export function schedule(good: Route[], days: number): Route[] {
-  const pool = new Set(shuffled(good));
+function fill(good: Route[], days: number, before: Ends[], seed: number): Route[] {
+  const played = new Set(before.map(pair));
+  const pool = new Set(shuffled(good, seed).filter((r) => !played.has(pair(r))));
   const chosen: Route[] = [];
   const uses = new Map<string, number>();
   const last = new Map<City['id'], number>();
   const used = (key: string) => uses.get(key) ?? 0;
-  for (let day = 0; day < days; day++) {
+  const use = (key: string) => uses.set(key, used(key) + 1);
+  const play = (r: Ends, day: number) => {
+    use(length(r));
+    for (const c of [r.from, r.to]) {
+      last.set(c.id, day);
+      [String(c.id), country(c), c.continent].forEach(use);
+    }
+  };
+  before.forEach(play);
+  for (let day = before.length; day < before.length + days; day++) {
     let best: Route | undefined;
     let least = Infinity;
     const cap = Math.max(2, Math.floor(MAX_CONTINENT * 2 * (day + 1)));
-    const before = chosen.at(-1);
+    const yesterday = chosen.at(-1) ?? before.at(-1);
     for (const r of pool) {
       const ends = [r.from, r.to];
       if (ends.some((c) => day - (last.get(c.id) ?? -Infinity) < GAP)) continue;
@@ -264,17 +289,16 @@ export function schedule(good: Route[], days: number): Route[] {
         // Too easy rather than too hard: a step with only two good cities is a last resort.
         (Math.min(...r.options) < 3 ? TIGHT : 0) +
         // Not the same part of the world two days running.
-        (before && geoDistance([before.from.lon, before.from.lat], [r.from.lon, r.from.lat]) < 0.5 ? 2 : 0);
+        (yesterday &&
+        geoDistance([yesterday.from.lon, yesterday.from.lat], [r.from.lon, r.from.lat]) < 0.5
+          ? 2
+          : 0);
       if (cost < least) [best, least] = [r, cost];
     }
     if (!best) break;
     pool.delete(best);
     chosen.push(best);
-    uses.set(length(best), used(length(best)) + 1);
-    for (const c of [best.from, best.to]) {
-      last.set(c.id, day);
-      for (const key of [String(c.id), country(c), c.continent]) uses.set(key, used(key) + 1);
-    }
+    play(best, day);
   }
   return chosen;
 }

@@ -3,7 +3,7 @@ import { expectWithoutScrolling } from '@joewdavies/minigame-kit/playwright';
 
 // The first puzzle day plays Lisbon to Berlin, with the real cities.
 async function open(page: Page) {
-  await page.clock.setFixedTime(new Date('2027-01-01T12:00:00+01:00'));
+  await page.clock.setFixedTime(new Date('2026-12-26T12:00:00+01:00'));
   await page.route('**/games.json', (r) => r.fulfill({ json: { games: [] } }));
   await page.goto('./');
   const input = page.getByRole('combobox', { name: 'City' });

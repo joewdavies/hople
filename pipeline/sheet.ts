@@ -1,13 +1,13 @@
-// Draws the first routes of the schedule for the owner to judge, four to an image,
-// each as tall as a phone: cache/sheet-1.png and on. Their table is printed.
+// node sheet.ts [day]: draws 12 routes of src/data/routes.json from that day on for
+// the owner to judge, four to an image as tall as a phone: cache/sheet-1.png and on.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { geoAzimuthalEqualArea, geoCircle, geoInterpolate, geoPath } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
 import { routeRadiusKm } from '../src/lib/radius.ts';
-import { distanceKm, shortestPath } from '../src/lib/rules.ts';
+import { distanceKm } from '../src/lib/rules.ts';
 import { cache, root } from './download.ts';
-import { candidates, schedule, type Known, type Route } from './generate.ts';
+import { fame, type Known } from './generate.ts';
 
 const COUNT = 12;
 const PER_IMAGE = 4;
@@ -17,6 +17,8 @@ const topology = JSON.parse(readFileSync(`${root}public/data/borders.json`, 'utf
 const { countries } = topology.objects;
 const land = feature(topology, countries);
 const lines = mesh(topology, countries, (a, b) => a !== b);
+
+type Route = { from: Known; to: Known; path: Known[] };
 
 function map(r: Route, n: number) {
   const radius = routeRadiusKm(distanceKm(r.from, r.to));
@@ -65,29 +67,19 @@ ${stops.map((c, i) => `<circle cx="${at(c)[0]}" cy="${at(c)[1]}" r="${i && c !==
 <text x="${W - 24}" y="47" font-size="32" text-anchor="end" fill="#fff">${r.path.length} cities</text></svg>`;
 }
 
-const { good } = candidates();
-const routes = schedule(good, COUNT);
+const day = Number(process.argv[2] ?? 1);
+const byId = new Map(fame.map((c) => [c.id, c]));
+const routes: Route[] = JSON.parse(readFileSync(`${root}src/data/routes.json`, 'utf8'))
+  .slice(day - 1, day - 1 + COUNT)
+  .map((r: any) => ({ ...r, path: r.path.map((id: number) => byId.get(id)) }));
 mkdirSync(cache, { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: W, height: (H + 12) * PER_IMAGE } });
 for (let i = 0; i < COUNT; i += PER_IMAGE) {
-  const maps = routes.slice(i, i + PER_IMAGE).map((r, j) => map(r, i + j + 1));
+  const maps = routes.slice(i, i + PER_IMAGE).map((r, j) => map(r, day + i + j));
   await page.setContent(
     `<body style="margin:0;background:#1d2b30;font-family:Arial"><style>svg{display:block;background:#cfe3ea;margin-bottom:12px}</style>${maps.join('')}`,
   );
   writeFileSync(`${cache}sheet-${i / PER_IMAGE + 1}.png`, await page.screenshot());
 }
 await browser.close();
-
-// The live game measures by population, so its figure can differ.
-const core = JSON.parse(readFileSync(`${root}public/data/cities/core.json`, 'utf8')).map((c: any[]) => ({
-  id: c[0], name: c[1], cc: c[2], lat: c[4], lon: c[5], population: c[6],
-}));
-for (const r of routes) {
-  const km = distanceKm(r.from, r.to);
-  const any = shortestPath(core.filter((c: Known) => c.population >= 300_000), r.from, r.to, routeRadiusKm(km));
-  console.log(
-    `${r.from.name} -> ${r.to.name} | ${Math.round(km)} km | ${r.path.length} (game now: ${any?.length ?? '-'}) | ` +
-      `options ${r.options.join(' ')}, choices ${r.choices.join(' ')} | ${r.path.map((c) => `${c.name} ${c.cc}`).join(', ')}`,
-  );
-}

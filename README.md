@@ -9,7 +9,8 @@ npm run dev
 ```
 
 The circle scales with the route: its radius is the distance from start to
-destination / 5.15. `?route=1` to `6` previews a route.
+destination / 5.15. The routes are in
+`src/data/routes.json`, one a day; `pipeline/routes.ts` adds more.
 
 Checks: `npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
 (`PW_CHANNEL=msedge` uses an installed browser).

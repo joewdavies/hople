@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Real routes and cities. Route 1 is Lisbon to Berlin, route 2 starts in
-// Santiago.
-async function open(page: Page, query = '') {
-  await page.goto(`./${query}`);
+// Real routes and cities. The second day is Lisbon to Berlin, the first is
+// London to Sydney.
+async function open(page: Page) {
+  await page.goto('./');
   const input = page.getByRole('combobox', { name: 'City' });
   const map = page.getByRole('group', { name: 'Map' });
   await expect(map).toBeVisible();
@@ -25,7 +25,7 @@ async function open(page: Page, query = '') {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2027-01-01T12:00:00+01:00'));
+  await page.clock.setFixedTime(new Date('2026-12-26T12:00:00+01:00'));
   await page.route('**/games.json', (r) => r.fulfill({ json: { games: [] } }));
 });
 
@@ -60,28 +60,20 @@ test('a reload resumes, during and after the round', async ({ page }) => {
   await expect(result).toContainText('6 (shortest route 6)');
 });
 
-test('each preview route keeps its own round', async ({ page }) => {
-  let round = await open(page, '?route=1');
-  await round.say('Seville');
-  await expect(round.map).toContainText('You are in Seville');
-  round = await open(page);
-  await expect(round.map).toContainText('You are in Lisbon');
-  round = await open(page, '?route=6');
-  await expect(round.map).toContainText('You are in London');
-  round = await open(page, '?route=1');
-  await expect(round.map).toContainText('You are in Seville');
-});
-
-test('before the first puzzle the share shows the route number', async ({
+test('the next day has a new route, and the share its number', async ({
   page,
 }) => {
-  await page.clock.setFixedTime(new Date('2026-12-24T12:00:00+01:00'));
   await page.addInitScript(() => {
     navigator.share = async (data) => {
       document.body.dataset.shared = data?.text;
     };
   });
-  await open(page, '?route=2');
+  await page.clock.setFixedTime(new Date('2026-12-25T12:00:00+01:00'));
+  let round = await open(page);
+  await expect(round.map).toContainText('You are in London');
+  await page.clock.setFixedTime(new Date('2026-12-26T12:00:00+01:00'));
+  round = await open(page);
+  await expect(round.map).toContainText('You are in Lisbon');
   await page.getByRole('button', { name: 'Give up' }).click();
   await page
     .getByRole('dialog', { name: 'Give up?' })
@@ -91,7 +83,7 @@ test('before the first puzzle the share shows the route number', async ({
   await dialog.getByRole('button', { name: 'Share result' }).click();
   await expect(page.locator('body')).toHaveAttribute(
     'data-shared',
-    /^Hople #2 Santiago → Houston/,
+    /^Hople #2 Lisbon → Berlin/,
   );
 });
 
@@ -148,7 +140,8 @@ test('GoatCounter hears once how a round ended', async ({ page }) => {
   await page.getByRole('region', { name: 'Game result' }).waitFor();
   expect(await counted()).toEqual([]);
 
-  await open(page, '?route=2');
+  await page.clock.setFixedTime(new Date('2026-12-27T12:00:00+01:00'));
+  await open(page);
   await page.getByRole('button', { name: 'Give up' }).click();
   await page
     .getByRole('dialog', { name: 'Give up?' })
