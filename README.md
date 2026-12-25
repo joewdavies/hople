@@ -17,5 +17,9 @@ Checks: `npm run lint && npm run typecheck && npm test && npm run build && npm r
 ## Data
 
 - City names and populations: [GeoNames](https://www.geonames.org/),
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and
+  [Wikidata](https://www.wikidata.org/),
+  [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The major cities
+  load at once; the rest come a file at a time as names are typed
+  (`public/data/cities/`, see `src/lib/shards.ts`).
 - Borders: [Natural Earth](https://www.naturalearthdata.com/), public domain.

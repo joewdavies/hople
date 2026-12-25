@@ -39,6 +39,26 @@ const cities = [
   row(999, 'Farville', [from.lon + 180, -from.lat]),
 ];
 
+/** The city files, made up: `shards` by prefix. */
+async function mockCities(
+  page: Page,
+  core: unknown[],
+  shards: Record<string, unknown[]> = {},
+) {
+  await page.route('**/data/cities/*.json', (r) => {
+    const file = r.request().url().split('/').pop()!;
+    return r.fulfill({
+      json:
+        file === 'core.json'
+          ? core
+          : file === 'index.json'
+            ? Object.keys(shards)
+            : shards[file.slice(2, -5)],
+    });
+  });
+  await page.route('**/games.json', (r) => r.fulfill({ json: { games: [] } }));
+}
+
 async function axe(page: Page) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -48,8 +68,7 @@ async function axe(page: Page) {
 
 test('a miss, a hop and a win on a small phone', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-01-01T12:00:00+01:00'));
-  await page.route('**/data/cities.json', (r) => r.fulfill({ json: cities }));
-  await page.route('**/games.json', (r) => r.fulfill({ json: { games: [] } }));
+  await mockCities(page, cities);
   await page.goto('./');
   const input = page.getByRole('combobox', { name: 'City' });
   await expect(input).toHaveAttribute('placeholder', 'Type a city');
@@ -62,7 +81,8 @@ test('a miss, a hop and a win on a small phone', async ({ page }) => {
   };
 
   await send('Nowhere at all');
-  await expect(page.getByText('No city found called')).toBeVisible();
+  await expect(page.getByText('We couldn’t find that one.')).toBeVisible();
+  await axe(page);
   await expect(map).not.toContainText('Nowhere');
 
   const height = (await map.boundingBox())!.height;
@@ -136,3 +156,111 @@ test('giving up asks first', async ({ page }) => {
     page.getByRole('region', { name: 'Game result' }),
   ).toBeAttached();
 });
+
+// A town only in a file of its own, one hop along.
+const townAt = geoInterpolate(a, b)(1 / steps);
+const town = row(2000, 'Quorn', townAt);
+const shard = '**/data/cities/p-quo.json';
+
+async function openWithShard(page: Page) {
+  await page.clock.setFixedTime(new Date('2027-01-01T12:00:00+01:00'));
+  await mockCities(page, [row(999, 'Farville', [0, 0])], { quo: [town] });
+  await page.goto('./');
+  const input = page.getByRole('combobox', { name: 'City' });
+  await expect(input).toHaveAttribute('placeholder', 'Type a city');
+  return { input, map: page.getByRole('group', { name: 'Map' }) };
+}
+
+const saved = (page: Page) =>
+  page.evaluate(() => Object.values(localStorage).join());
+
+test('a name sent waits for its file, fetched once', async ({ page }) => {
+  const { input, map } = await openWithShard(page);
+  let asked = 0;
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(shard, async (r) => {
+    asked++;
+    await held;
+    await r.fallback();
+  });
+  await input.fill('Quorn');
+  await input.press('Enter');
+  await input.press('Enter');
+  await expect(page.getByText('Loading cities…')).toBeVisible();
+  await expect(page.getByText('We couldn’t find that one.')).toHaveCount(0);
+  release();
+  await expect(map).toContainText('You are in Quorn');
+  expect(asked).toBe(1);
+  expect((await saved(page)).match(/"name":"Quorn"/g)).toHaveLength(1);
+});
+
+test('an answer for a name since changed does nothing', async ({ page }) => {
+  const { input, map } = await openWithShard(page);
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(shard, async (r) => {
+    await held;
+    await r.fallback();
+  });
+  await input.fill('Quorn');
+  await input.press('Enter');
+  await input.fill('Quorn x');
+  const answered = page.waitForResponse(shard);
+  release();
+  await answered;
+  await page.waitForTimeout(200);
+  await expect(map).toContainText(`You are in ${from.name}`);
+  await expect(input).toHaveValue('Quorn x');
+});
+
+test('a file that fails to load costs nothing', async ({ page }) => {
+  const { input, map } = await openWithShard(page);
+  let fail = true;
+  await page.route(shard, (r) => (fail ? r.abort() : r.fallback()));
+  await input.fill('Quorn');
+  await input.press('Enter');
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Could not load' }),
+  ).toBeVisible();
+  await expect(page.getByText('We couldn’t find that one.')).toHaveCount(0);
+  await expect(input).toHaveValue('Quorn');
+  expect(await saved(page)).not.toContain('"name":"Quorn"');
+  fail = false;
+  await input.press('Enter');
+  await expect(map).toContainText('You are in Quorn');
+});
+
+test('a slip in the first letters finds another file', async ({ page }) => {
+  const { input, map } = await openWithShard(page);
+  await input.fill('Uqorn');
+  await input.press('Enter');
+  await expect(page.getByText('Did you mean…?')).toBeVisible();
+  await expect(page.getByRole('option', { name: /^Quorn/ })).toBeVisible();
+  await expect(map).toContainText(`You are in ${from.name}`);
+});
+
+for (const desktop of [false, true])
+  test.describe(desktop ? 'on a desktop' : 'on a phone', () => {
+    if (desktop) test.use({ hasTouch: false, isMobile: false });
+
+    test('an unknown name can be reported missing', async ({ page }) => {
+      const { input } = await openWithShard(page);
+      await input.fill('Xyzzy & co');
+      await input.press('Enter');
+      const link = page.getByRole('link', { name: 'Tell us it’s missing' });
+      await expect(link).toBeInViewport();
+      await expect(input).toBeFocused();
+      const url = new URL((await link.getAttribute('href'))!);
+      expect(url.pathname).toBe('/joewdavies/hople/issues/new');
+      expect(url.searchParams.get('title')).toBe('Missing city: Xyzzy & co');
+      expect(url.searchParams.get('body')).toContain('Xyzzy & co');
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', /noopener/);
+      await axe(page);
+      await input.press(desktop ? 'Tab' : 'Shift+Tab');
+      await expect(link).toBeFocused();
+      await input.fill('X');
+      await expect(link).toHaveCount(0);
+    });
+  });

@@ -1,6 +1,7 @@
 // Writes src/data/routes.json from PAIRS and checks it, and the city data.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { normalize } from '../src/lib/normalize.ts';
 import { routeRadiusKm } from '../src/lib/radius.ts';
 import { root } from './download.ts';
 
@@ -15,7 +16,7 @@ const PAIRS = [
 ];
 
 type Row = [number, string, string, string, number, number, number, string[]];
-const rows: Row[] = JSON.parse(readFileSync(`${root}public/data/cities.json`, 'utf8'));
+const rows: Row[] = JSON.parse(readFileSync(`${root}public/data/cities/core.json`, 'utf8'));
 // The cities the game's best score knows (WELL_KNOWN in src/lib/rules.ts).
 const known = rows.filter((r) => r[6] >= 300_000);
 
@@ -27,12 +28,14 @@ function km(a: Row, b: Row) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
-// Accents and case do not count, as the altNames keep one spelling of each.
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-// Rows are sorted by population, so the first match is the biggest.
+// Rows are sorted by population, so the first match is the biggest; a city shown
+// by that name comes before one that merely also has it.
 const find = (name: string, cc: string) => {
-  const want = fold(name);
-  const row = rows.find((r) => r[2] === cc && [r[1], ...r[7]].some((n) => fold(n) === want));
+  const want = normalize(name);
+  const there = rows.filter((r) => r[2] === cc);
+  const row =
+    there.find((r) => normalize(r[1]) === want) ??
+    there.find((r) => r[7].some((n) => normalize(n) === want));
   assert(row, `no city ${name}, ${cc}`);
   return row;
 };
@@ -170,6 +173,9 @@ const routes = (candidates ?? PAIRS).map(([a, ac, b, bc]) => {
 
 if (!candidates) {
   assert.equal(routes.length, 6);
+  // The endpoints are fixed: the same cities as before.
+  const ids = (list: typeof routes) => list.map((r) => [r.from.id, r.to.id]);
+  assert.deepEqual(ids(routes), ids(JSON.parse(readFileSync(`${root}src/data/routes.json`, 'utf8'))));
   // Self-check: common names in other languages and old names resolve.
   for (const [alt, cc] of [
     ['Munich', 'DE'], ['München', 'DE'], ['Москва', 'RU'], ['NYC', 'US'],

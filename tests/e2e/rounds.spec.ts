@@ -14,6 +14,9 @@ async function open(page: Page, query = '') {
       await expect(input).toHaveAttribute('placeholder', 'Type a city');
       await input.fill(name);
       await input.press('Enter');
+      // Typing on before the name's file is in would drop it.
+      // Gone, too, once the round is over.
+      await expect(input.and(page.locator(':not([value=""])'))).toHaveCount(0);
     },
   };
 }
@@ -43,7 +46,9 @@ test('a reload resumes, during and after the round', async ({ page }) => {
 
   // With the cities failing, the finished round can still ask for them again.
   let fail = true;
-  await page.route('**/cities.json', (r) => (fail ? r.abort() : r.continue()));
+  await page.route('**/cities/core.json', (r) =>
+    fail ? r.abort() : r.continue(),
+  );
   await page.reload();
   const again = page.getByRole('button', { name: 'Try again' });
   await expect(again).toBeVisible();

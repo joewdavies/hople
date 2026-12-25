@@ -12,7 +12,7 @@ export type City = {
   altNames?: string[];
 };
 
-/** A row of public/data/cities.json. */
+/** A row of the files in public/data/cities/. */
 export type CityRow = [
   City['id'],
   string,
@@ -39,31 +39,57 @@ export const inside = (center: City, city: City, radiusKm: number) =>
 const population = (city: City) => city.population ?? 0;
 
 export function buildIndex(rows: CityRow[]) {
-  const entries = rows.map(
-    ([id, name, cc, region, lat, lon, population, altNames]) => {
+  const index = {
+    entries: [] as Entry[],
+    byId: new Map<City['id'], Entry>(),
+    byKey: new Map<string, City[]>(),
+    cities: [] as City[],
+  };
+  addRows(index, rows);
+  return index;
+}
+
+type Entry = { city: City; key: string; keys: string[]; bits: number[] };
+
+/**
+ * Adds rows to the index in place. A city already there only gains the names it
+ * did not have: each shard carries just its own.
+ */
+export function addRows(index: CityIndex, rows: CityRow[]) {
+  for (const [id, name, cc, region, lat, lon, population, altNames] of rows) {
+    let entry = index.byId.get(id);
+    const names = entry ? altNames : [name, ...altNames];
+    if (!entry) {
       const city: City = { id, name, cc, region, lat, lon, population };
-      const key = normalize(name);
-      const keys = new Set([key, ...altNames.map(normalize)]);
-      keys.delete('');
-      const list = [...keys];
-      return { city, key, keys: list, bits: list.map(letterBits) };
-    },
-  );
-  const byKey = new Map<string, City[]>();
-  const names = new Set<string>();
-  /** "name|cc" of cities that need their region to be told apart. */
-  const ambiguous = new Set<string>();
-  for (const { city, keys } of entries) {
-    for (const key of keys) {
-      const list = byKey.get(key);
-      if (list) list.push(city);
-      else byKey.set(key, [city]);
+      entry = { city, key: normalize(name), keys: [], bits: [] };
+      index.byId.set(id, entry);
+      index.entries.push(entry);
+      index.cities.push(city);
     }
-    const label = `${city.name}|${city.cc}`;
-    if (names.has(label)) ambiguous.add(label);
-    names.add(label);
+    for (const key of names.map(normalize)) {
+      if (!key || entry.keys.includes(key)) continue;
+      entry.keys.push(key);
+      entry.bits.push(letterBits(key));
+      const list = index.byKey.get(key);
+      if (list) list.push(entry.city);
+      else index.byKey.set(key, [entry.city]);
+    }
   }
-  return { entries, byKey, ambiguous, cities: entries.map((e) => e.city) };
+}
+
+/**
+ * Keys whose files may hold the name meant by an unknown one: a letter dropped
+ * or two swapped among the first three.
+ */
+export function variants(key: string): string[] {
+  const c = [...key];
+  return c.slice(0, 3).flatMap((letter, i) => {
+    const dropped = [...c.slice(0, i), ...c.slice(i + 1)].join('');
+    const next = c[i + 1];
+    return next === undefined
+      ? [dropped]
+      : [dropped, [...c.slice(0, i), next, letter, ...c.slice(i + 2)].join('')];
+  });
 }
 
 export type CityIndex = ReturnType<typeof buildIndex>;

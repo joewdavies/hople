@@ -19,6 +19,9 @@ async function open(page: Page) {
     say: async (name: string) => {
       await input.fill(name);
       await input.press('Enter');
+      // Typing on before the name's file is in would drop it.
+      // Gone, too, once the round is over.
+      await expect(input.and(page.locator(':not([value=""])'))).toHaveCount(0);
     },
   };
 }
@@ -89,7 +92,9 @@ for (const height of [640, 560])
 
     await type('XQ');
     await press('Enter');
-    const message = page.getByRole('status').filter({ hasText: 'No city' });
+    const message = page
+      .getByRole('status')
+      .filter({ hasText: 'couldn’t find' });
     await expect(message).toBeVisible();
     await expect(page.locator('.mantine-Notification-root')).toHaveCount(0);
 

@@ -23,15 +23,13 @@ import routes from './data/routes.json';
 import { game, history, routeFor } from './game';
 import {
   bestKnownRoute,
-  buildIndex,
   distanceKm,
   inside,
   resolve,
   triedSinceHop,
   type City,
-  type CityIndex,
-  type CityRow,
 } from './lib/rules';
+import { loadCities, type Cities } from './lib/cities';
 import { routeRadiusKm } from './lib/radius';
 import { RouteMap, type Guess } from './map/RouteMap';
 
@@ -78,20 +76,16 @@ const status = ({ guesses, gaveUp }: State) =>
   gaveUp ? 'lost' : inside(marker(guesses), to, radius) ? 'won' : 'playing';
 
 function useCities() {
-  const [index, setIndex] = useState<CityIndex | null>(null);
+  const [cities, setCities] = useState<Cities | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     setFailed(false);
-    fetch(`${import.meta.env.BASE_URL}data/cities.json`)
-      .then((response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        return response.json() as Promise<CityRow[]>;
-      })
-      .then((rows) => setIndex(buildIndex(rows)))
+    loadCities(import.meta.env.BASE_URL)
+      .then(setCities)
       .catch(() => setFailed(true));
   }, [attempt]);
-  return { index, failed, retry: () => setAttempt((n) => n + 1) };
+  return { cities, failed, retry: () => setAttempt((n) => n + 1) };
 }
 
 export function App() {
@@ -99,7 +93,7 @@ export function App() {
   const touch = !!useMediaQuery('(pointer: coarse)', false, {
     getInitialValueInEffect: false,
   });
-  const { index, failed, retry } = useCities();
+  const { cities, failed, retry } = useCities();
   useEffect(() => {
     document.title = `${game.name} — ${t('A daily city-hopping game')}`;
   }, [t]);
@@ -142,8 +136,9 @@ export function App() {
   const tried = triedSinceHop(state.guesses);
 
   const bestRoute = useMemo(
-    () => index && bestKnownRoute(index.cities, from, to, radius),
-    [index],
+    // Over the major cities, all here from the start.
+    () => cities && bestKnownRoute(cities.index.cities, from, to, radius),
+    [cities],
   );
   const beats = (typed: number) => !!bestRoute && typed < bestRoute.length;
   const score = bestRoute
@@ -191,10 +186,9 @@ export function App() {
     }
   }
 
+  /** A known name, its file loaded. */
   function submitName(name: string) {
-    const city = resolve(index!, name, marker(state.guesses), radius);
-    if (city) return move(city);
-    return `${t('No city found called')} “${name.trim()}”.`;
+    return move(resolve(cities!.index, name, marker(state.guesses), radius)!);
   }
 
   function giveUp() {
@@ -211,7 +205,7 @@ export function App() {
       size="compact-sm"
       flex="none"
       // With no cities there is no route to show.
-      disabled={!index}
+      disabled={!cities}
       // It sits by the keys, so a slip must not end the round.
       onClick={() => setAsking(true)}
     >
@@ -247,6 +241,11 @@ export function App() {
                   <Anchor href="https://www.geonames.org/">GeoNames</Anchor> (
                   <Anchor href="https://creativecommons.org/licenses/by/4.0/">
                     CC BY 4.0
+                  </Anchor>
+                  ), <Anchor href="https://www.wikidata.org/">Wikidata</Anchor>{' '}
+                  (
+                  <Anchor href="https://creativecommons.org/publicdomain/zero/1.0/">
+                    CC0
                   </Anchor>
                   ). {t('Borders:')}{' '}
                   <Anchor href="https://www.naturalearthdata.com/">
@@ -324,7 +323,7 @@ export function App() {
       {!over && (
         <>
           <CityInput
-            index={index}
+            cities={cities}
             tried={tried}
             onCity={move}
             onName={submitName}

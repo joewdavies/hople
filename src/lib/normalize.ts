@@ -1,3 +1,4 @@
+// Letters that NFKD does not take apart.
 const letters: Record<string, string> = {
   ß: 'ss',
   ø: 'o',
@@ -5,7 +6,16 @@ const letters: Record<string, string> = {
   æ: 'ae',
   œ: 'oe',
   đ: 'd',
+  ð: 'd',
+  þ: 'th',
+  ħ: 'h',
+  ŋ: 'ng',
+  ə: 'e',
   ı: 'i',
+  ς: 'σ',
+  // Persian and Urdu spellings of Arabic letters.
+  ی: 'ي',
+  ک: 'ك',
 };
 
 /**
@@ -14,13 +24,18 @@ const letters: Record<string, string> = {
  * "ue" as the plain vowel, so "Köln", "Koln" and "Koeln" are one.
  */
 export function normalize(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f'’ʼ‘`´]/g, '')
-    .replace(/[ßøłæœđı]/g, (c) => letters[c]!)
-    .split(/[^\p{L}\p{M}\p{N}]+/u)
-    .map((word) => (word === 'saint' || word === 'sankt' ? 'st' : word))
-    .join('')
-    .replace(/([aou])e/g, '$1');
+  return (
+    name
+      .toLowerCase()
+      .normalize('NFKD')
+      // Accents, Hebrew and Arabic vowel marks, apostrophes and the like.
+      .replace(
+        /[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0670\u0640'’ʼʻʿʾ‘`´′]/g,
+        '',
+      )
+      .replace(/[ßøłæœđðþħŋəıςیک]/g, (c) => letters[c]!)
+      .replace(/[^\p{L}\p{M}\p{N}]+/gu, '')
+      .replace(/saint|sankt/g, 'st')
+      .replace(/([aou])e/g, '$1')
+  );
 }

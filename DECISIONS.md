@@ -25,3 +25,9 @@ What the brief did not settle.
   of the page is then in view, and scrolls the page after the round.
 - **Score (Joe):** beside "shortest route", not "best" (reads as the player's own
   best) nor "par".
+- **City files:** no server. Major cities first, then one static file per first
+  three letters (`src/lib/shards.ts`), fetched as typed and committed to git.
+- **All languages** for capitals and cities of 500,000 or more; en/es/fr/de and
+  the country's own languages for the rest.
+- **Not cities:** metropolitan areas and regions that Wikidata calls settlements.
+

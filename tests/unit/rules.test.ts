@@ -13,9 +13,11 @@ import {
   suggest,
   triedSinceHop,
   typos,
+  variants,
   type City,
   type CityRow,
 } from '../../src/lib/rules';
+import { loadCities } from '../../src/lib/cities';
 import { routeRadiusKm } from '../../src/lib/radius';
 
 // Along the equator, one degree is about 111 km.
@@ -80,7 +82,6 @@ describe('rules', () => {
     expect(ids('mid')).toEqual([8, 2]);
     expect(ids('middle')).toEqual([2, 8]);
     expect(ids('東')).toEqual([7]);
-    expect(index.ambiguous.has('Springfield|US')).toBe(true);
   });
 
   it('finds the fewest cities to type', () => {
@@ -109,7 +110,7 @@ describe('rules', () => {
 
   it('has these best counts on the real routes', () => {
     const rows = JSON.parse(
-      readFileSync('public/data/cities.json', 'utf8'),
+      readFileSync('public/data/cities/core.json', 'utf8'),
     ) as CityRow[];
     const { cities } = buildIndex(rows);
     expect(
@@ -161,6 +162,60 @@ describe('typing mistakes', () => {
     expect(ids('Sxxrt')).toEqual([]);
     expect(ids('Sprxngfxeld')).toEqual([5, 6, 4]);
     expect(ids('Enx')).toEqual([]);
+  });
+});
+
+describe('cities in pieces', () => {
+  const core = [row(1, 'Springfield', 1, 900)];
+  const files: Record<string, unknown> = {
+    '/data/cities/core.json': core,
+    '/data/cities/index.json': ['spr', 'ams'],
+    '/data/cities/p-spr.json': [
+      row(1, 'Springfield', 1, 900, ['Sprigfeld']),
+      row(2, 'Springvale', 2),
+    ],
+    '/data/cities/p-ams.json': [row(3, 'Amsel', 3)],
+  };
+  const load = async (failing = new Set<string>()) => {
+    const asked: string[] = [];
+    const cities = await loadCities('/', async <T>(url: string) => {
+      asked.push(url.replace('/data/cities/', ''));
+      if (failing.delete(url)) throw new Error('offline');
+      return files[url] as T;
+    });
+    return { cities, asked };
+  };
+
+  it('fetches a file once and merges it into the same index', async () => {
+    const { cities, asked } = await load();
+    const { index } = cities;
+    const first = cities.load('spri');
+    expect(cities.load('spr')).toBe(first);
+    await first;
+    expect(cities.load('spring')).toBeUndefined();
+    expect(cities.load('zzz')).toBeUndefined();
+    expect(asked).toEqual(['core.json', 'index.json', 'p-spr.json']);
+    expect(cities.version).toBe(1);
+    expect(cities.index).toBe(index);
+    expect(index.cities.map((c) => c.id)).toEqual([1, 2]);
+    // The shard's name is added to the city from the core, once.
+    expect(index.byKey.get('sprigfeld')?.map((c) => c.id)).toEqual([1]);
+    expect(index.byKey.get('springfield')?.map((c) => c.id)).toEqual([1]);
+  });
+
+  it('asks again for a file that failed', async () => {
+    const { cities } = await load(new Set(['/data/cities/p-spr.json']));
+    await expect(cities.load('spr')).rejects.toThrow('offline');
+    expect(cities.version).toBe(0);
+    await cities.load('spr');
+    expect(cities.index.cities).toHaveLength(2);
+  });
+
+  it('looks for a slip in the first letters in other files', () => {
+    expect(variants('masel')).toContain('amsel');
+    expect(variants('aamsel')).toContain('amsel');
+    expect(variants('asmel')).toContain('amsel');
+    expect(variants('a')).toEqual(['']);
   });
 });
 

@@ -1,0 +1,38 @@
+# Corrections applied on every build; the build fails when one no longer matches.
+# action: remove | rename | names | move (id + was: the current name) or add.
+#   rename: name    names: [..]    move: lat, lon
+#   add: id, name, cc (GeoNames code), lat, lon, population, names
+# Every entry needs a reason.
+
+# Wrong points in GeoNames (coordinate review, pipeline/cache/coords.tsv).
+- { action: move, id: 2262912, was: Sintra, lat: 38.7985, lon: -9.3881, reason: Sintra is by Lisbon; GeoNames puts it 36 km south, in the sea }
+- { action: move, id: 5085369, was: Deerfield, lat: 43.1461, lon: -71.2164, reason: Deerfield, New Hampshire is in Rockingham County, not the White Mountains }
+- { action: move, id: 8348331, was: Telfer, lat: -21.7083, lon: 122.2278, reason: the Telfer mine town; GeoNames is 120 km off }
+- { action: remove, id: 1529116, was: Tumxuk, reason: second Tumxuk at a wrong point near Aksu; 12022102 is the city }
+
+# Names people type that no source carries.
+- { action: names, id: 3170335, was: Pompei, names: [Pompeii], reason: the English name of the ancient town is typed for the modern one }
+- { action: names, id: 2740637, was: Coimbra, names: [Coïmbre], reason: French spelling }
+- { action: names, id: 2643736, was: Londonderry, names: [Derry~Londonderry, Derry/Londonderry], reason: the official double name }
+- { action: names, id: 98182, was: Baghdad, names: [Bagdadh], reason: seen spelling }
+- { action: names, id: 1168197, was: Peshawar, names: [Pechawar], reason: French spelling }
+- { action: names, id: 1607532, was: Phra Nakhon Si Ayutthaya, names: [อยุธยา], reason: the everyday Thai short name }
+- { action: names, id: 1655559, was: Luang Prabang, names: [ຫຼວງພະບາງ], reason: Lao spelling }
+- { action: names, id: 1822214, was: Siem Reap, names: [សៀមរាប], reason: Khmer spelling }
+- { action: names, id: 1816670, was: Beijing, names: [베이징], reason: Korean name without the city suffix }
+- { action: names, id: 2538475, was: Rabat, names: [ⵔⵔⴱⴰⵟ], reason: Tifinagh spelling }
+- { action: names, id: 2449067, was: Timbuktu, names: [Timbuktou], reason: French-English spelling }
+- { action: names, id: 3530597, was: Mexico City, names: [Ville de Mexico], reason: French name }
+- { action: names, id: 3911925, was: La Paz, names: [Chuquiago Marka], reason: Aymara name }
+- { action: names, id: 3455036, was: Paraty, names: [Parati], reason: older Portuguese spelling }
+- { action: names, id: 2158177, was: Melbourne, names: [Melburne], reason: Latvian and Spanish phonetic spelling }
+
+# Places no source gives.
+- { action: add, id: X1, name: Le Mont-Saint-Michel, cc: FR, lat: 48.636, lon: -1.511, population: 30, names: [Mont Saint Michel, Mont-Saint-Michel], reason: far too small for cities500, but everyone knows it }
+- { action: add, id: X2, name: Haidong, cc: CN, lat: 36.5015, lon: 102.1031, population: 0, names: [海东市, 海东, préfecture de Haidong], reason: the seat of Haidong city; GeoNames has its districts only }
+- { action: names, id: 8199386, was: Givat Zeev, names: [גבעת זאב], reason: Hebrew name of a town GeoNames files under PS, whose languages lack Hebrew }
+- { action: remove, id: Q24697413, was: Dagbon, reason: a kingdom, not a town }
+- { action: remove, id: Q33396, was: Quảng Ninh, reason: a province of Vietnam that Wikidata calls a city }
+- { action: move, id: Q977063, was: Hitchcock, lat: 44.63, lon: -98.4103, reason: the item has two points; the town in Beadle County is the eastern one }
+- { action: names, id: 3717588, was: Saint-Marc, names: [San Marcos, Sen Mak], reason: Spanish and Creole names; their item sits on a GeoNames entry marked historic }
+- { action: add, id: X3, name: Kaiserstuhl, cc: CH, lat: 47.5675, lon: 8.2947, population: 430, names: [Kaiserstuhl AG], reason: a walled town GeoNames marks historic, and lived in }
