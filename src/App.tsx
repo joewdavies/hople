@@ -19,6 +19,7 @@ import {
 } from '@joewdavies/minigame-kit';
 import { useEffect, useMemo, useState } from 'react';
 import { CityInput } from './CityInput';
+import known from './data/known.json';
 import routes from './data/routes.json';
 import { game, history, routeFor, sampleHistory, sampleRoute } from './game';
 import { useGameEvents } from './lib/analytics';
@@ -26,6 +27,7 @@ import {
   distanceKm,
   inside,
   resolve,
+  shortestLike,
   triedSinceHop,
   type City,
 } from './lib/rules';
@@ -139,6 +141,32 @@ export function App() {
     );
     return path.length === picked.path.length ? path : null;
   }, [cities]);
+  /** Of the many shortest routes, the one most like the player's own. */
+  const likeTheirs = useMemo(() => {
+    const went = state.guesses.filter((g) => g.inside).map((g) => g.city);
+    if (!over || !bestRoute || !went.length) return bestRoute;
+    const pool = new Map(
+      known.flatMap((id) => {
+        const city = cities!.index.byId.get(id)?.city;
+        return city ? [[city.id, city]] : [];
+      }),
+    );
+    // With their own cities first; a lucky small town may make that too short.
+    for (const own of [went, []]) {
+      const all = [
+        ...new Map([...pool, ...own.map((c) => [c.id, c] as const)]),
+      ];
+      const path = shortestLike(
+        all.map(([, c]) => c),
+        from,
+        to,
+        radius,
+        went,
+      );
+      if (path?.length === bestRoute.length) return path;
+    }
+    return bestRoute;
+  }, [cities, over, bestRoute, state.guesses]);
   const beats = (typed: number) => !!bestRoute && typed < bestRoute.length;
   const score = bestRoute
     ? `${count} (${t('shortest route')} ${bestRoute.length})`
@@ -319,7 +347,7 @@ export function App() {
         path={state.guesses}
         radiusKm={radius}
         status={gameStatus}
-        showBest={over ? (bestRoute ?? undefined) : undefined}
+        showBest={over ? (likeTheirs ?? undefined) : undefined}
         onRevealDone={finishReveal}
         revealed={revealed}
       />

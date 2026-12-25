@@ -82,6 +82,20 @@ describe('rules', () => {
     expect(ids('東')).toEqual([7]);
   });
 
+  it('puts a far larger city before a small one of the exact name', () => {
+    const jakar = row(1, 'Jakar', 0, 6_000);
+    const jakarta = row(2, 'Jakarta', 0, 8_500_000);
+    const larger = row(3, 'Jakarto', 0, 45_000);
+    const first = (rows: CityRow[]) =>
+      suggest(buildIndex(rows), 'jakar')[0]?.id;
+    expect(first([jakar, jakarta, larger])).toBe(2);
+    expect(first([jakar, larger])).toBe(1);
+    // The small one stays right behind, and is still what its name means.
+    const both = buildIndex([jakar, jakarta, larger]);
+    expect(suggest(both, 'jakar').map((c) => c.id)).toEqual([2, 1, 3]);
+    expect(resolve(both, 'jakar', city(7), 1)?.id).toBe(1);
+  });
+
   it('finds the fewest cities to type', () => {
     const path = shortestPath(index.cities, city(1), city(3), 600);
     expect(path?.map((c) => c.id)).toEqual([2, 8]);

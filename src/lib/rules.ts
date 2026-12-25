@@ -1,4 +1,4 @@
-import { geoDistance } from 'd3-geo';
+import { geoDistance, geoInterpolate } from 'd3-geo';
 import { normalize } from './normalize.ts';
 
 export type City = {
@@ -28,6 +28,8 @@ export type CityRow = [
 const TOLERANCE = 1.02;
 const EARTH_KM = 6371.0088;
 const SUGGESTIONS = 6;
+/** So many times larger, a city comes before a small one of the exact name. */
+const FAR_LARGER = 50;
 
 export const distanceKm = (a: City, b: City) =>
   geoDistance([a.lon, a.lat], [b.lon, b.lat]) * EARTH_KM;
@@ -193,7 +195,8 @@ const startsAlike = (q: string, key: string) =>
 const NON_LATIN = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
 
 /**
- * Ranked by how well the name matches, then population; never by position.
+ * Ranked by how well the name matches, then population; never by position. Only
+ * a far larger city comes before a complete name.
  * Under three characters only a complete name counts, except non-Latin ones.
  * Room left over goes to close matches: fewest typos, then population.
  */
@@ -234,10 +237,23 @@ export function suggest(index: CityIndex, query: string): City[] {
       if (least <= max) found.push({ city, rank: 3 + least });
     }
   }
-  return found
-    .sort((a, b) => a.rank - b.rank || population(b.city) - population(a.city))
-    .slice(0, SUGGESTIONS)
-    .map((f) => f.city);
+  found.sort(
+    (a, b) => a.rank - b.rank || population(b.city) - population(a.city),
+  );
+  // Jakar, in Bhutan, must not slip under the finger of who types Jakarta.
+  const first = found[0];
+  if (first && first.rank < 2) {
+    const larger = found
+      .filter(
+        ({ city, rank }) =>
+          rank <= 2 &&
+          population(city) >
+            FAR_LARGER * Math.max(1000, population(first.city)),
+      )
+      .sort((a, b) => population(b.city) - population(a.city))[0];
+    if (larger) found.unshift(...found.splice(found.indexOf(larger), 1));
+  }
+  return found.slice(0, SUGGESTIONS).map((f) => f.city);
 }
 
 /**
@@ -292,6 +308,53 @@ export function shortestPath(
       rest = left;
     }
     frontier = next;
+  }
+  return null;
+}
+
+/**
+ * Of all the shortest ways from `from` to within reach of `to`, the one that
+ * keeps closest to the way the player went; null if there is none.
+ */
+export function shortestLike(
+  cities: readonly City[],
+  from: City,
+  to: City,
+  radiusKm: number,
+  went: readonly City[],
+): City[] | null {
+  const stops = [from, ...went, to];
+  const line = stops.slice(1).flatMap((stop, i) => {
+    const before = stops[i]!;
+    const way = geoInterpolate([before.lon, before.lat], [stop.lon, stop.lat]);
+    return Array.from({ length: 9 }, (_, n) => way(n / 8));
+  });
+  type Node = { city: City; away: number; next?: Node };
+  const node = (city: City): Node => ({
+    city,
+    away: Math.min(...line.map((p) => geoDistance(p, [city.lon, city.lat]))),
+  });
+  let rest = cities.filter((c) => c.id !== from.id && c.id !== to.id).map(node);
+  // From the destination back; `away` adds up on the way.
+  let layer: Node[] = [{ city: to, away: 0 }];
+  while (layer.length) {
+    const reached = layer
+      .filter(({ city }) => inside(from, city, radiusKm))
+      .sort((a, b) => a.away - b.away)[0];
+    if (reached) {
+      const path: City[] = [];
+      for (let n = reached; n.next; n = n.next) path.push(n.city);
+      return path;
+    }
+    const found: Node[] = [];
+    rest = rest.filter((n) => {
+      const next = layer
+        .filter(({ city }) => inside(n.city, city, radiusKm))
+        .sort((a, b) => a.away - b.away)[0];
+      if (next) found.push({ ...n, away: n.away + next.away, next });
+      return !next;
+    });
+    layer = found;
   }
   return null;
 }

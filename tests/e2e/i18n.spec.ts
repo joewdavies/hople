@@ -25,5 +25,5 @@ test('switching language, kept after a reload, and the legend', async ({
     .getByRole('button', { name: 'Aufgeben' })
     .click();
   await expect(page.getByText('Deine Route', { exact: true })).toBeVisible();
-  await expect(page.getByText('Kürzeste Route', { exact: true })).toBeVisible();
+  await expect(page.getByText('Eine der kürzesten Routen')).toBeVisible();
 });

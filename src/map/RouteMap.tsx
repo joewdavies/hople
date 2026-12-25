@@ -261,7 +261,7 @@ export function RouteMap(props: RouteMapProps) {
           </Text>
           {showBest && (
             <Text size="sm" className="hople-key hople-key-best">
-              {t('Shortest route')}
+              {t('One of the shortest routes')}
             </Text>
           )}
         </Group>

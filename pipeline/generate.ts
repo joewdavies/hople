@@ -45,6 +45,8 @@ const best = (counts: Record<string, number>) => {
   return fame.filter((c) => left[c.continent]!-- > 0);
 };
 export const known = best(WELL_KNOWN);
+/** What a shown route may pass through: src/data/known.json. */
+export const shown = () => known.filter((c) => !WAR.has(c.cc)).map((c) => c.id);
 const endpoints = new Set(best(ENDPOINTS));
 
 const borders = read('../public/data/borders.json');

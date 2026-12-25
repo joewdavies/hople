@@ -2,7 +2,7 @@
 // It only ever adds: a route that is in the file may have been played.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { root } from './download.ts';
-import { candidates, fame, schedule, type Known } from './generate.ts';
+import { candidates, fame, schedule, shown, type Known } from './generate.ts';
 
 /** The two routes of the launch days and a year more; raise it to add routes. */
 const DAYS = 367;
@@ -28,5 +28,7 @@ const routes = [
 ];
 if (more.length)
   writeFileSync(file, `[\n${routes.map((r) => JSON.stringify(r)).join(',\n')}\n]\n`);
+// The game looks through these for the shortest route most like the player's.
+writeFileSync(`${root}src/data/known.json`, `${JSON.stringify(shown())}\n`);
 console.log(`${routes.length} routes, ${more.length} new`);
 if (routes.length < DAYS) throw new Error(`no route left for day ${routes.length + 1}`);

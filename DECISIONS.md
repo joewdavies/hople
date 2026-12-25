@@ -45,3 +45,7 @@ What the brief did not settle.
   including Russia, Israel, Iran, Pakistan and Venezuela. Check again when
   adding routes.
 - The map is equidistant and centred on the city the player is in, so the circle is always round; it rolls to the next city during a hop, and to the middle of the route at the end (Joe). `src/map/land.ts` projects the land itself: d3 is too slow for every frame.
+- **The route shown at the end (Joe):** there are often thousands of shortest routes, so
+  the game shows the one closest to the player's own, over `src/data/known.json`.
+- **Suggestions (Joe):** a city 50 times larger comes before a small one of the exact
+  name, so that Jakar does not slip in for Jakarta.

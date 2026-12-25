@@ -9,11 +9,13 @@ import {
   mainlyOneCountry,
   MAX_CONTINENT,
   schedule,
+  shown,
   solve,
   WAR,
   type Known,
   type Route,
 } from '../../pipeline/generate';
+import listed from '../../src/data/known.json';
 import shipped from '../../src/data/routes.json';
 import { SAMPLES, sampleRoute } from '../../src/game';
 import { routeRadiusKm } from '../../src/lib/radius';
@@ -22,6 +24,7 @@ import {
   inside,
   shortestPath,
   type CityRow,
+  shortestLike,
 } from '../../src/lib/rules';
 
 const DAYS = 365;
@@ -180,4 +183,34 @@ test('every sample is a route, and no other number is', () => {
   ]);
   for (const n of [0, 7, -1, NaN])
     expect(sampleRoute(n, shipped)).toBeUndefined();
+});
+
+test('the shortest route shown keeps to the side the player took', () => {
+  expect(listed).toEqual(shown());
+  const cities = known.filter((c) => listed.includes(c.id as number));
+  const { from, to, path } = sampleRoute(1, shipped)!;
+  const radius = routeRadiusKm(distanceKm(from, to));
+  const like = (...went: string[]) =>
+    shortestLike(
+      cities,
+      from,
+      to,
+      radius,
+      went.map((name) => fame.find((c) => c.name === name)!),
+    )!;
+  const south = like('Lagos', 'Khartoum', 'Colombo', 'Singapore', 'Perth');
+  const north = like('Madrid', 'Istanbul', 'Colombo', 'Singapore', 'Perth');
+  for (const route of [south, north]) {
+    expect(route).toHaveLength(path.length);
+    [from, ...route, to].reduce((a, b) => {
+      expect(distanceKm(a, b)).toBeLessThanOrEqual(radius * 1.02);
+      return b;
+    });
+  }
+  const europe = (route: typeof south) =>
+    route.filter((c) => (c as Known).continent === 'EU').length;
+  expect(europe(south)).toBe(0);
+  expect(europe(north)).toBeGreaterThan(0);
+  // A shortest route of their own is the one shown.
+  expect(like(...south.map((c) => c.name))).toEqual(south);
 });

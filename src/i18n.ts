@@ -110,10 +110,10 @@ const rows: Row[] = [
     'kürzeste Route',
   ],
   [
-    'Shortest route',
-    'Ruta más corta',
-    'Trajet le plus court',
-    'Kürzeste Route',
+    'One of the shortest routes',
+    'Una de las rutas más cortas',
+    'Un des trajets les plus courts',
+    'Eine der kürzesten Routen',
   ],
   ['Your route', 'Tu ruta', 'Votre trajet', 'Deine Route'],
   [
