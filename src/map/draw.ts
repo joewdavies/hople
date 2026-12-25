@@ -1,14 +1,15 @@
 import { geoPath, type GeoProjection } from 'd3-geo';
 import type { MapView } from '@joewdavies/minigame-kit';
-import { mesh, feature } from 'topojson-client';
-import type { GeometryCollection, Topology } from 'topojson-specification';
-import { BUTTONS, onArc, SCALE, type Point, type reach } from './geometry';
-
-export type Borders = Topology<{ countries: GeometryCollection }>;
-export type Land = { land: Path2D; borders: Path2D };
+import { BUTTONS, GLOBE, onArc, type Point, type reach } from './geometry';
+import type { Land } from './land';
 
 /** Everything in one picture; places are in the drawing's units. */
 export type Scene = {
+  /** The place in the middle of the map, and the projection around it. */
+  centre: Point;
+  projection: GeoProjection;
+  /** The map's centre is moving: the land must be drawn along. */
+  rolling?: boolean;
   marker: Point;
   /** Where its shadow is, while it is in the air. */
   shadow?: Point;
@@ -29,19 +30,15 @@ export type Scene = {
   miss?: { at: Point; alpha: number };
   goal: Point;
   /** Most important first: those that find no room are left out. */
-  names: { name: string; at: Point; kind: 'name' | 'miss'; must?: boolean }[];
+  names: {
+    name: string;
+    at: Point;
+    /** Where it will be once the map stands still: its room is found there. */
+    settled?: Point;
+    kind: 'name' | 'miss';
+    must?: boolean;
+  }[];
 };
-
-export function drawLand(topology: Borders, projection: GeoProjection): Land {
-  const { countries } = topology.objects;
-  const path = geoPath(projection);
-  return {
-    land: new Path2D(path(feature(topology, countries)) ?? ''),
-    borders: new Path2D(
-      path(mesh(topology, countries, (a, b) => a !== b)) ?? '',
-    ),
-  };
-}
 
 const MARKER = 9;
 const FONT_SIZE = 13;
@@ -86,12 +83,11 @@ export function paintLand(
   const colour = (name: string) => style.getPropertyValue(`--hople-${name}`);
   context.transform(view.k, 0, 0, view.k, view.x, view.y);
   context.fillStyle = colour('sea');
-  // The whole globe is a disc of twice the scale.
   context.beginPath();
-  context.arc(0, 0, 2 * SCALE, 0, 2 * Math.PI);
+  context.arc(0, 0, GLOBE, 0, 2 * Math.PI);
   context.fill();
   context.fillStyle = colour('land');
-  context.fill(land.land);
+  context.fill(land.land, 'evenodd');
   context.strokeStyle = colour('border');
   context.lineWidth = 1 / view.k;
   context.lineJoin = 'round';
@@ -107,7 +103,6 @@ export function draw(
     width,
     height,
     ratio,
-    projection,
   }: {
     view: MapView;
     /** Names are placed for this view: where the camera goes, so they hold still. */
@@ -115,7 +110,6 @@ export function draw(
     width: number;
     height: number;
     ratio: number;
-    projection: GeoProjection;
   },
 ) {
   const style = getComputedStyle(context.canvas);
@@ -140,7 +134,7 @@ export function draw(
       screen();
       context.transform(view.k, 0, 0, view.k, view.x, view.y);
       context.beginPath();
-      geoPath(projection, context)(scene.circle!);
+      geoPath(scene.projection, context)(scene.circle!);
       screen();
     };
     // All but the circle, a shade darker: what is lit can be reached.
@@ -288,8 +282,8 @@ export function draw(
   context.strokeStyle = colour('halo');
   context.lineWidth = 4;
   const spots = placeNames(
-    scene.names.map(({ name, at, must }) => ({
-      at: seen(at, target),
+    scene.names.map(({ name, at, settled = at, must }) => ({
+      at: seen(settled, target),
       wide: context.measureText(name).width,
       must,
     })),

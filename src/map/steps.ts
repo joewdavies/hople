@@ -1,7 +1,17 @@
-import type { GeoProjection } from 'd3-geo';
+import { geoInterpolate } from 'd3-geo';
 import type { City } from '../lib/rules';
 import type { Scene } from './draw';
-import { mix, onArc, radians, reach, SCALE, type Point } from './geometry';
+import {
+  centred,
+  middle,
+  mix,
+  onArc,
+  place,
+  radians,
+  reach,
+  SCALE,
+  type Point,
+} from './geometry';
 import type { RouteMapProps } from './RouteMap';
 import { mapDurations } from './tokens';
 
@@ -36,11 +46,18 @@ const stopsOf = ({ from, to, path, status }: Facts): City[] => [
   ...(status === 'won' ? [to] : []),
 ];
 
+/** The middle of the map: where the player is, then the middle of the route. */
+export const centreOf = (facts: Facts): Point =>
+  facts.status === 'playing'
+    ? place(hereIn(facts))
+    : middle(facts.from, facts.to);
+
 /** The map at rest. */
 export function rest(
   facts: Facts,
-  projection: GeoProjection,
+  centre = centreOf(facts),
 ): { scene: Scene; frame: Point[] } {
+  const projection = centred(centre);
   const { from, to, status, showBest, radiusKm } = facts;
   const at = (c: City) => projection([c.lon, c.lat]) as Point;
   const stops = stopsOf(facts);
@@ -59,6 +76,8 @@ export function rest(
   );
   return {
     scene: {
+      centre,
+      projection,
       marker: at(here),
       lift: 0,
       stretch: 1,
@@ -97,18 +116,29 @@ function flying(scene: Scene, leg: number, t: number): Partial<Scene> {
   };
 }
 
+/** The round while the map's centre moves from one place to another. */
+function rolling(facts: Facts, from: Point, to: Point) {
+  const way = geoInterpolate(from, to);
+  const settled = rest(facts, to).scene.names;
+  return (t: number): Scene => {
+    const { scene } = rest(facts, way(t));
+    const names = scene.names.map((n, i) => ({
+      ...n,
+      settled: settled[i]!.at,
+    }));
+    return { ...scene, names, rolling: true };
+  };
+}
+
 /** What plays between two states of the round, one after the other. */
-export function stepsBetween(
-  before: Facts | null,
-  now: Facts,
-  projection: GeoProjection,
-): Step[] {
+export function stepsBetween(before: Facts | null, now: Facts): Step[] {
   if (!before) return [];
-  const { scene: end, frame } = rest(now, projection);
+  const { scene: end, frame } = rest(now);
+  const [start, finish] = [centreOf(before), centreOf(now)];
   const guess = now.path[before.path.length];
 
   if (guess && !guess.inside) {
-    const at = projection([guess.city.lon, guess.city.lat]) as Point;
+    const at = end.projection(place(guess.city)) as Point;
     const [dx, dy] = [at[0] - end.marker[0], at[1] - end.marker[1]];
     // As far as four fifths of the way to the circle, never out of it.
     const pull =
@@ -144,19 +174,22 @@ export function stepsBetween(
     ];
   }
 
+  const giveUp = rolling(now, start, finish);
   // The good route, drawn once the player's own has played.
   const drawBest: Step = {
     ms: mapDurations.best,
     frame,
     scene: (p) => ({
-      ...end,
-      bestHops: (end.best.length - 1) * easeInOut(part(p, 0.2, 1)),
+      ...(guess || p >= 0.3 ? end : giveUp(easeInOut(part(p, 0, 0.3)))),
+      bestHops: (end.best.length - 1) * easeInOut(part(p, 0.3, 1)),
     }),
   };
   const steps: Step[] = [];
   if (guess) {
     // The round as it stood when the typed city was reached, won or not.
-    const typed = rest({ ...now, status: 'playing' }, projection);
+    const reached: Facts = { ...now, status: 'playing' };
+    const typed = rest(reached);
+    const roll = rolling(reached, start, centreOf(reached));
     const leg = typed.scene.trail.length - 2;
     steps.push({
       ms: mapDurations.hop,
@@ -168,10 +201,11 @@ export function stepsBetween(
         const size = opening
           ? easeOut(part(p, 0.55, 1))
           : 1 - easeInOut(part(p, 0, 0.4));
+        const scene = roll(easeInOut(part(p, 0.1, 0.9)));
         return {
-          ...typed.scene,
+          ...scene,
           bestHops: 0,
-          ...flying(typed.scene, leg, t),
+          ...flying(scene, leg, t),
           ...(t === 0 && {
             stretch: 1 - 0.35 * Math.sin(Math.PI * (p / 0.14)),
           }),
@@ -187,15 +221,17 @@ export function stepsBetween(
       },
     });
     if (now.status === 'won') {
+      const last = rolling(now, centreOf(reached), finish);
       steps.push({
         ms: mapDurations.hop,
         frame,
         scene: (p) => {
           const landed = part(p, 0.75, 1);
+          const scene = last(easeInOut(part(p, 0.05, 0.95)));
           return {
-            ...end,
+            ...scene,
             bestHops: 0,
-            ...flying(end, end.trail.length - 2, part(p, 0.1, 0.75)),
+            ...flying(scene, scene.trail.length - 2, part(p, 0.1, 0.75)),
             ...(landed > 0 && {
               stretch: 1 - 0.4 * spring(landed),
               ripple: landed,

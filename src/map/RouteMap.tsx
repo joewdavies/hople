@@ -22,8 +22,9 @@ import {
   useState,
 } from 'react';
 import type { City } from '../lib/rules';
-import { draw, drawLand, paintLand, type Borders, type Land } from './draw';
-import { clampView, fit, routeProjection, ZOOM } from './geometry';
+import { draw, paintLand } from './draw';
+import { coarse, drawLand, shapesOf, type Borders } from './land';
+import { clampView, fit, ZOOM, type Point } from './geometry';
 import { hereIn, rest, stepsBetween, type Facts, type Step } from './steps';
 import './map.css';
 import './tokens.css';
@@ -74,13 +75,30 @@ export function RouteMap(props: RouteMapProps) {
   const visibleHeight = useVisibleHeight();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const [land, setLand] = useState<Land | null>(null);
-  const projection = useMemo(() => routeProjection(from, to), [from, to]);
+  const [borders, setBorders] = useState<Borders | null>(null);
   const facts = useMemo<Facts>(
     () => ({ from, to, path, radiusKm, status, showBest }),
     [from, to, path, radiusKm, status, showBest],
   );
-  const still = useMemo(() => rest(facts, projection), [facts, projection]);
+  const still = useMemo(() => rest(facts), [facts]);
+  const { projection } = still.scene;
+  // One object for every centre, or the kit would jump instead of moving.
+  const current = useRef(projection);
+  useLayoutEffect(() => {
+    current.current = projection;
+  });
+  const steady = useMemo(
+    () =>
+      Object.assign((at: Point) => current.current(at), {
+        invert: (at: Point) => current.current.invert!(at),
+      }),
+    [],
+  );
+  const shapes = useMemo(() => borders && shapesOf(borders), [borders]);
+  const light = useMemo(
+    () => borders && shapesOf(coarse(borders, 0.4)),
+    [borders],
+  );
   /** What the camera shows. */
   const [aim, setAim] = useState(still.frame);
   const view = fit(aim, size);
@@ -97,7 +115,7 @@ export function RouteMap(props: RouteMapProps) {
 
   // The borders. If they fail to load, the next guess asks again.
   useEffect(() => {
-    if (land) return;
+    if (borders) return;
     const stop = new AbortController();
     fetch(`${import.meta.env.BASE_URL}data/borders.json`, {
       signal: stop.signal,
@@ -106,25 +124,39 @@ export function RouteMap(props: RouteMapProps) {
         if (!response.ok) throw new Error(String(response.status));
         return response.json() as Promise<Borders>;
       })
-      .then((borders) => setLand(drawLand(borders, projection)))
+      .then(setBorders)
       .catch(() => {});
     return () => stop.abort();
-  }, [path.length, projection, land]);
+  }, [path.length, borders]);
 
+  const land = useRef<ReturnType<typeof drawLand> | null>(null);
+  useLayoutEffect(
+    () => () => {
+      land.current = null;
+    },
+    [shapes, still.scene.centre],
+  );
   const paint = useCallback<MapPainter>(
     (context, frame) => {
-      if (land)
-        paintLand(context, land, frame.view, getComputedStyle(box.current!));
+      if (!shapes) return;
+      // Kept until the centre moves.
+      land.current ??= drawLand(shapes, still.scene.centre);
+      paintLand(
+        context,
+        land.current,
+        frame.view,
+        getComputedStyle(box.current!),
+      );
     },
     // The colours are read anew when the scheme changes.
-    [land, scheme],
+    [shapes, still.scene.centre, scheme],
   );
 
   /** Draws the round as it is now, and goes on while something plays. */
   const over = useCallback<MapPainter>(
     (context, frame) => {
       if (shown.current !== facts) {
-        let steps = stepsBetween(shown.current, facts, projection);
+        let steps = stepsBetween(shown.current, facts);
         // Without motion a missed city still shows for a moment, standing still.
         if (matchMedia('(prefers-reduced-motion: reduce)').matches)
           steps = steps
@@ -143,21 +175,28 @@ export function RouteMap(props: RouteMapProps) {
         setAim((steps[0] ?? still).frame);
       }
       const step = steps[0];
-      draw(
-        context,
-        step?.scene((frame.now - playing.start) / step.ms) ?? still.scene,
-        {
-          ...frame,
-          target: step ? fit(step.frame, frame) : frame.view,
-          projection,
-        },
-      );
+      const scene =
+        step?.scene((frame.now - playing.start) / step.ms) ?? still.scene;
+      if (scene.rolling && light) {
+        context.save();
+        paintLand(
+          context,
+          drawLand(light, scene.centre),
+          frame.view,
+          getComputedStyle(box.current!),
+        );
+        context.restore();
+      }
+      draw(context, scene, {
+        ...frame,
+        target: step ? fit(step.frame, frame) : frame.view,
+      });
       box.current!.dataset.playing = String(!!step);
       if (!step && facts.status !== 'playing') done.current();
       return !!step;
     },
     // The colours are read anew when the scheme changes.
-    [facts, still, projection, scheme],
+    [facts, still, light, scheme],
   );
 
   const here = status === 'won' ? to : hereIn(props);
@@ -184,7 +223,7 @@ export function RouteMap(props: RouteMapProps) {
           onSize={setSize}
           home={home}
           subject={`${from.id}-${to.id}`}
-          projection={projection}
+          projection={steady}
           zoom={ZOOM}
           clamp={clampView}
           // While playing, only the About section is out of view.

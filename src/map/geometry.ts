@@ -1,5 +1,5 @@
 import {
-  geoAzimuthalEqualArea,
+  geoAzimuthalEquidistant,
   geoCircle,
   geoInterpolate,
   type GeoProjection,
@@ -13,17 +13,18 @@ type Size = { width: number; height: number };
 /** The drawing's units per radian; far above 1, so d3 keeps its detail. */
 export const SCALE = 1000;
 
-/** Equal-area, centred halfway along the route. */
-export function routeProjection(from: City, to: City): GeoProjection {
-  const [lon, lat] = geoInterpolate(
-    [from.lon, from.lat],
-    [to.lon, to.lat],
-  )(0.5);
-  return geoAzimuthalEqualArea()
-    .rotate([-lon, -lat])
-    .translate([0, 0])
-    .scale(SCALE);
-}
+export const place = (city: City): Point => [city.lon, city.lat];
+
+/** Halfway along the route. */
+export const middle = (from: City, to: City): Point =>
+  geoInterpolate(place(from), place(to))(0.5);
+
+/**
+ * Equidistant from one place: every distance and direction from it is true, so
+ * the circle around it is round.
+ */
+export const centred = ([lon, lat]: Point): GeoProjection =>
+  geoAzimuthalEquidistant().rotate([-lon, -lat]).translate([0, 0]).scale(SCALE);
 
 const equator = (lon: number): City => ({
   id: lon,
@@ -50,17 +51,17 @@ export const BUTTONS: Size = { width: 44, height: 146 };
 /** Least and greatest zoom: the whole globe, and a city's surroundings. */
 export const ZOOM = [0.02, 20] as const;
 
-/** Keeps the middle of the picture on the globe, a disc of twice the scale. */
+/** The whole globe is a disc of this radius. */
+export const GLOBE = Math.PI * SCALE;
+
+/** Keeps the middle of the picture on the globe. */
 export function clampView(
   { k, x, y }: MapView,
   width: number,
   height: number,
 ): MapView {
   const hold = (value: number, size: number) =>
-    Math.min(
-      size / 2 + 2 * SCALE * k,
-      Math.max(size / 2 - 2 * SCALE * k, value),
-    );
+    Math.min(size / 2 + GLOBE * k, Math.max(size / 2 - GLOBE * k, value));
   return { k, x: hold(x, width), y: hold(y, height) };
 }
 

@@ -6,7 +6,6 @@ import {
   clampView,
   fit,
   reach,
-  routeProjection,
   type Point,
 } from '../../src/map/geometry';
 import { rest, stepsBetween, type Facts } from '../../src/map/steps';
@@ -52,11 +51,19 @@ describe('the circle', () => {
     expect(geoContains(circle, towards(a, b, 605))).toBe(false);
   });
 
+  it.each([lisbon, berlin, suva])('is round around the player', (here) => {
+    const { scene, frame } = rest({
+      ...facts,
+      radiusKm: 3300,
+      path: [{ city: here, inside: true }],
+    });
+    const radii = frame.slice(0, -1).map((p) => Math.hypot(...p));
+    expect(scene.marker[0]).toBeCloseTo(0);
+    expect(Math.min(...radii) / Math.max(...radii)).toBeGreaterThan(0.999);
+  });
+
   it('stays whole across the 180° meridian', () => {
-    const { frame } = rest(
-      { ...facts, from: suva, to: apia },
-      routeProjection(suva, apia),
-    );
+    const { frame } = rest({ ...facts, from: suva, to: apia });
     const { k } = fit(frame, size);
     // Under 2,500 km across: nothing is drawn on the far side of the world.
     expect(size.width / k).toBeLessThan(900);
@@ -65,9 +72,9 @@ describe('the circle', () => {
 
 describe('the camera', () => {
   it('keeps circle, destination and a missed city in the picture', () => {
-    const projection = routeProjection(lisbon, berlin);
+    const { projection } = rest(facts).scene;
     const missed = { ...facts, path: [{ city: tokyo, inside: false }] };
-    const [out, back] = stepsBetween(facts, missed, projection);
+    const [out, back] = stepsBetween(facts, missed);
     const at = projection([tokyo.lon, tokyo.lat]) as Point;
     expect(out!.frame).toContainEqual(at);
     expect(back!.frame).not.toContainEqual(at);
@@ -81,8 +88,7 @@ describe('the camera', () => {
   });
 
   it('leaves the buttons room beside the destination', () => {
-    const projection = routeProjection(lisbon, berlin);
-    const { frame, scene } = rest(facts, projection);
+    const { frame, scene } = rest(facts);
     const view = fit(frame, size);
     // The name of a destination, some 60 pixels, ends before them.
     expect(view.k * scene.goal[0] + view.x + 66).toBeLessThanOrEqual(
@@ -92,40 +98,43 @@ describe('the camera', () => {
 
   it('never loses the globe', () => {
     const view = clampView({ k: 0.1, x: 9999, y: -9999 }, 336, 160);
-    expect(view).toEqual({ k: 0.1, x: 168 + 200, y: 80 - 200 });
+    expect(view).toEqual({
+      k: 0.1,
+      x: 168 + 100 * Math.PI,
+      y: 80 - 100 * Math.PI,
+    });
   });
 });
 
 describe('the steps', () => {
-  const projection = routeProjection(lisbon, berlin);
   const hopped = { ...facts, path: [{ city: madrid, inside: true }] };
 
   it('hops in under a second and ends as the map at rest', () => {
-    const steps = stepsBetween(facts, hopped, projection);
+    const steps = stepsBetween(facts, hopped);
     expect(steps).toHaveLength(1);
     expect(steps[0]!.ms).toBeLessThan(1000);
     const [x, y] = steps[0]!.scene(1).marker;
-    const still = rest(hopped, projection).scene.marker;
+    const still = rest(hopped).scene.marker;
     expect(x).toBeCloseTo(still[0]);
     expect(y).toBeCloseTo(still[1]);
   });
 
   it('brings the marker back after a miss', () => {
     const missed = { ...facts, path: [{ city: tokyo, inside: false }] };
-    const steps = stepsBetween(facts, missed, projection);
-    const home = rest(facts, projection).scene.marker;
+    const steps = stepsBetween(facts, missed);
+    const home = rest(facts).scene.marker;
     expect(steps[0]!.scene(0.55).marker).not.toEqual(home);
     expect(steps[1]!.scene(1).marker).toEqual(home);
   });
 
   it('plays the last hop and the replay after a win', () => {
     const won = { ...hopped, status: 'won' as const };
-    expect(stepsBetween(facts, won, projection)).toHaveLength(4);
+    expect(stepsBetween(facts, won)).toHaveLength(4);
   });
 
   it('plays nothing for a restored round', () => {
-    expect(stepsBetween(null, hopped, projection)).toEqual([]);
-    expect(stepsBetween(hopped, hopped, projection)).toEqual([]);
+    expect(stepsBetween(null, hopped)).toEqual([]);
+    expect(stepsBetween(hopped, hopped)).toEqual([]);
   });
 
   it('names a city visited twice once', () => {
@@ -133,7 +142,7 @@ describe('the steps', () => {
       ...facts,
       path: [madrid, lisbon, madrid].map((c) => ({ city: c, inside: true })),
     };
-    const names = rest(back, projection).scene.names.map((n) => n.name);
+    const names = rest(back).scene.names.map((n) => n.name);
     expect(names).toEqual(['Berlin', 'Madrid', 'Lisbon']);
   });
 });

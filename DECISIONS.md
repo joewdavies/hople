@@ -43,3 +43,4 @@ What the brief did not settle.
 - **War zones:** no start, destination or suggested city. Whole countries, from Wikipedia's list of conflicts (2026-12-25),
   including Russia, Israel, Iran, Pakistan and Venezuela. Check again when
   adding routes.
+- The map is equidistant and centred on the city the player is in, so the circle is always round; it rolls to the next city during a hop, and to the middle of the route at the end (Joe). `src/map/land.ts` projects the land itself: d3 is too slow for every frame.
