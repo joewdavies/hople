@@ -21,7 +21,7 @@
 - City list: about 261,000 places (GeoNames cities500 and alternate names,
   Wikidata, Natural Earth), in `public/data/cities/`: `core.json` at once, the
   rest a file per first letters. Rebuild: `cd pipeline && npm run cities`, then
-  `node routes.ts` and `node proof.ts`. Corrections: `pipeline/overrides.yaml`.
+  `node routes.ts`, `node fewest.ts` and `node proof.ts`. Corrections: `pipeline/overrides.yaml`.
 - Map is drawn in `src/map/` on the kit's `GameMap`. Not tried on a real phone.
 
 - Route legend and en/es/fr/de done. Keyboard is also in Statle and Trainle.
@@ -40,8 +40,8 @@
 ## Next step
 
 Step 4: what is left of the finished game. After 2027-12-26 the routes start again.
-To add days, raise `DAYS` in `pipeline/routes.ts` and run it: it never changes days that
-are there. Only about 13 more fit without repeating a pair, so by then loosen a rule or
+To add days, raise `DAYS` in `pipeline/routes.ts` run it, then `node fewest.ts` and
+`npm run cities`: days that are there never change. Only about 13 more fit without repeating a pair, so by then loosen a rule or
 let it repeat. `cd pipeline && node sheet.ts 27` draws 12 days from day 27.
 
 ## Kit (v0.12.1 pinned)

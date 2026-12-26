@@ -650,6 +650,7 @@ const routeIds = new Set<City['id']>(
     r.from.id,
     r.to.id,
     ...r.path,
+    ...(r.fewest ?? []),
   ]),
 );
 const groups = Map.groupBy(all.sort(order), (c) => `${c.cc}|${normalize(c.name)}`);

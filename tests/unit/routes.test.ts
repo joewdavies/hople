@@ -25,6 +25,7 @@ import {
   shortestPath,
   type CityRow,
   shortestLike,
+  TOLERANCE,
 } from '../../src/lib/rules';
 
 const DAYS = 365;
@@ -150,6 +151,30 @@ test('every city of every route loads at once, where the route says', () => {
     });
     [...path, r.to].forEach((c, i) =>
       expect(inside(path[i - 1] ?? r.from, c, radius), c.name).toBe(true),
+    );
+  }
+});
+
+test('no way in the game is shorter than the one a route shows', () => {
+  const core: CityRow[] = JSON.parse(
+    readFileSync('public/data/cities/core.json', 'utf8'),
+  );
+  const rows = new Map(core.map((r) => [r[0], r]));
+  for (const r of shipped) {
+    const name = `${r.from.name} to ${r.to.name}`;
+    const radius = routeRadiusKm(distanceKm(r.from, r.to));
+    const path = (r.fewest ?? r.path).map((id) => {
+      const [, city, cc, , lat, lon] = rows.get(id)!;
+      return { id, name: city, cc, lat, lon };
+    });
+    [r.from, ...path, r.to].reduce((a, b) => {
+      expect(inside(a, b, radius), `${name}: ${b.name}`).toBe(true);
+      return b;
+    });
+    // One city fewer cannot reach it, whatever the cities: as many circles as
+    // hops, end to end, fall short.
+    expect(path.length * radius * TOLERANCE, name).toBeLessThan(
+      distanceKm(r.from, r.to),
     );
   }
 });

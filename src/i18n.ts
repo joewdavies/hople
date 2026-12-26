@@ -140,12 +140,6 @@ const rows: Row[] = [
     'Länder und Gebiete anzeigen',
   ],
   ['Your route', 'Tu ruta', 'Votre trajet', 'Deine Route'],
-  [
-    'You found a shorter route!',
-    '¡Has encontrado una ruta más corta!',
-    'Vous avez trouvé un trajet plus court !',
-    'Du hast eine kürzere Route gefunden!',
-  ],
   ['gave up after', 'abandono tras', 'abandon après', 'aufgegeben nach'],
   ['in', 'en', 'en', 'in'],
   ['You are in', 'Estás en', 'Vous êtes à', 'Du bist in'],

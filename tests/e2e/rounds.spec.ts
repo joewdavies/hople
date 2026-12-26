@@ -39,12 +39,12 @@ test('a reload resumes, during and after the round', async ({ page }) => {
   for (const name of ['Madrid', 'Bilbao', 'Nantes', 'Paris', 'Essen'])
     await say(name);
   const result = page.getByRole('region', { name: 'Game result' });
-  await expect(result).toContainText('6 (shortest route 6)');
+  await expect(result).toContainText('6 (shortest route 5)');
   // On one line, in the popup and on the card.
-  for (const score of await page.getByText('6 (shortest route 6)').all())
+  for (const score of await page.getByText('6 (shortest route 5)').all())
     expect((await score.boundingBox())!.height).toBeLessThan(40);
   await page.reload();
-  await expect(result).toContainText('6 (shortest route 6)');
+  await expect(result).toContainText('6 (shortest route 5)');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
   // With the cities failing, the finished round can still ask for them again.
@@ -57,7 +57,7 @@ test('a reload resumes, during and after the round', async ({ page }) => {
   await expect(again).toBeVisible();
   fail = false;
   await again.click();
-  await expect(result).toContainText('6 (shortest route 6)');
+  await expect(result).toContainText('6 (shortest route 5)');
 });
 
 test('the next day has a new route, and the share its number', async ({

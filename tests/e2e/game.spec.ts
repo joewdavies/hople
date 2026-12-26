@@ -8,17 +8,17 @@ type City = { name: string; lat: number; lon: number };
 const routes = JSON.parse(readFileSync('src/data/routes.json', 'utf8')) as {
   from: City;
   to: City;
-  path: number[];
+  fewest: number[];
 }[];
 // The second day plays the second route.
-const { from, to, path } = routes[1]!;
+const { from, to, fewest: path } = routes[1]!;
 
 // Made-up cities along the way, under 450 km apart, and one on the far side.
 const a: [number, number] = [from.lon, from.lat];
 const b: [number, number] = [to.lon, to.lat];
 const steps = Math.ceil((geoDistance(a, b) * 6371) / 450);
 const hops = Array.from({ length: steps - 1 }, (_, i) => `Hopton ${i + 1}`);
-// The cities of the shortest route we know: more than the small towns.
+// The cities of the shortest route.
 const row = (
   id: number,
   name: string,
@@ -127,9 +127,9 @@ test('a miss, a hop and a win on a small phone', async ({ page }) => {
   await page.waitForTimeout(600);
   await axe(page);
   await dialog.getByRole('button', { name: 'See result' }).click();
-  // The miss counts, so the small towns only equal the route we know.
+  // The miss counts.
   await expect(page.getByRole('region', { name: 'Game result' })).toContainText(
-    `${path.length} (shortest route ${path.length})`,
+    `${path.length + 1} (shortest route ${path.length})`,
   );
   await expectWithoutScrolling(
     page,
@@ -138,7 +138,7 @@ test('a miss, a hop and a win on a small phone', async ({ page }) => {
   );
 });
 
-test('a route shorter than ours is praised', async ({ page }) => {
+test('a perfect round is as short as the shortest route', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-26T12:00:00+01:00'));
   await mockCities(page, cities);
   await page.goto('./');
@@ -148,11 +148,8 @@ test('a route shorter than ours is praised', async ({ page }) => {
     await input.fill(name);
     await input.press('Enter');
   }
-  await expect(page.getByTestId('announcer')).toContainText(
-    'You found a shorter route!',
-  );
   await expect(page.getByRole('region', { name: 'Game result' })).toContainText(
-    'You found a shorter route!',
+    '5 (shortest route 5)',
   );
 });
 

@@ -153,40 +153,25 @@ export function App() {
   useGameEvents(sample ? 'playing' : gameStatus, count);
   const tried = triedSinceHop(state.guesses);
 
-  // Major cities, all here from the start.
+  // All here from the start, unlike most small towns.
   const bestRoute = useMemo(() => {
-    const path = picked.path.flatMap(
-      (id) => cities?.index.byId.get(id)?.city ?? [],
-    );
-    return path.length === picked.path.length ? path : null;
+    const ids = picked.fewest ?? picked.path;
+    const path = ids.flatMap((id) => cities?.index.byId.get(id)?.city ?? []);
+    return path.length === ids.length ? path : null;
   }, [cities]);
   /** Of the many shortest routes, the one most like the player's own. */
   const likeTheirs = useMemo(() => {
     const went = state.guesses.filter((g) => g.inside).map((g) => g.city);
     if (!over || !bestRoute || !went.length) return bestRoute;
-    const pool = new Map(
-      known.flatMap((id) => {
-        const city = cities!.index.byId.get(id)?.city;
-        return city ? [[city.id, city]] : [];
-      }),
+    const famous = known.flatMap(
+      (id) => cities!.index.byId.get(id)?.city ?? [],
     );
-    // With their own cities first; a lucky small town may make that too short.
-    for (const own of [went, []]) {
-      const all = [
-        ...new Map([...pool, ...own.map((c) => [c.id, c] as const)]),
-      ];
-      const path = shortestLike(
-        all.map(([, c]) => c),
-        from,
-        to,
-        radius,
-        went,
-      );
-      if (path?.length === bestRoute.length) return path;
-    }
-    return bestRoute;
+    // With the best route among them, what is found is never longer.
+    const pool = new Map(
+      [...famous, ...bestRoute, ...went].map((c) => [c.id, c]),
+    );
+    return shortestLike([...pool.values()], from, to, radius, went);
   }, [cities, over, bestRoute, state.guesses]);
-  const beats = (typed: number) => !!bestRoute && typed < bestRoute.length;
   const score = bestRoute
     ? `${count} (${t('shortest route')} ${bestRoute.length})`
     : `${count}`;
@@ -226,7 +211,6 @@ export function App() {
       announce(`${city.name} ${t('is outside the circle.')}`);
     } else if (status(next) === 'won') {
       announce(`${city.name}. ${to.name}. ${t('You won!')}`);
-      if (beats(next.guesses.length)) announce(t('You found a shorter route!'));
     } else {
       announce(`${t('You are in')} ${city.name}.`);
     }
@@ -354,11 +338,6 @@ export function App() {
             gameStatus={gameStatus}
             headline={route}
             score={score}
-            detail={
-              gameStatus === 'won' && beats(count)
-                ? t('You found a shorter route!')
-                : undefined
-            }
             share={share}
           />
         </GameResultSection>

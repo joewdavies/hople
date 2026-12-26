@@ -25,8 +25,8 @@ export type CityRow = [
 ];
 
 /** A city that looks on the line is inside. */
-const TOLERANCE = 1.02;
-const EARTH_KM = 6371.0088;
+export const TOLERANCE = 1.02;
+export const EARTH_KM = 6371.0088;
 const SUGGESTIONS = 6;
 /** So many times larger, a city comes before a small one of the exact name. */
 const FAR_LARGER = 50;

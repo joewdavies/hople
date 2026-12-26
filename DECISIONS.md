@@ -6,8 +6,9 @@ What the brief did not settle.
 - **Pipeline:** Node scripts in TypeScript, so that the build and the game share
   one name normaliser (`src/lib/normalize.ts`).
 - **Siblings:** kit and Peakle are read from `C:\Users\Lenovo\Documents\github`.
-- **Best score:** shortest path over well-known cities, so that a smaller city can
-  beat it. Each route carries its own path, so the game shows the one we checked.
+- **Best score (Joe):** the fewest cities of any that can be typed, never beaten. It is 5 on
+  every route: the route is 5.15 circles long. `path` is the way over well-known cities;
+  where that takes 6, `fewest` holds one of 5 (`pipeline/fewest.ts`).
 - **Days:** number 1 is 2026-12-25. The first two routes are of the old six. `?sample=1` to
   `?sample=6` play fixed routes apart from the statistics (Joe), with no dates: a
   link to any day would give it away.
